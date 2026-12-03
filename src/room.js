@@ -1,0 +1,352 @@
+// The Blender studio, brought to life: baked geometry plus everything that moves or shines.
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { canvasTexture, rng, SANS, MONO } from './util.js'
+import { createGlobe, facingRotation } from './globe.js'
+import { profile } from './content.js'
+
+const BASE = '/room/'
+const PARENT = { reel_a: 'mind', reel_b: 'mind', web: 'nexus', needle: 'jobs' }
+const GLOWS = {
+  glow_led: [1.0, 0.78, 0.5], glow_bulb: [1.0, 0.86, 0.62], glow_core: [1.0, 0.7, 0.3],
+  glow_node: [1.0, 0.86, 0.6], glow_lens: [1.0, 0.92, 0.74], red: [0.5, 0.03, 0.02],
+}
+
+const v3 = (a) => new THREE.Vector3(...a)
+const EXPOSURE = 1.42 // lifts the baked light to the warmth of the concept art
+
+function radialTexture() {
+  return canvasTexture(128, 128, (ctx) => {
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+    g.addColorStop(0, 'rgba(255,255,255,1)')
+    g.addColorStop(0.25, 'rgba(255,255,255,0.45)')
+    g.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 128, 128)
+  })
+}
+
+const skyShader = {
+  vertex: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragment: /* glsl */ `
+    uniform sampler2D map; uniform float time, level; varying vec2 vUv;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+    void main() {
+      vec2 uv = vUv;
+      float water = smoothstep(0.386, 0.366, uv.y);
+      uv.x += water * (sin(uv.y * 1500.0 + time * 2.0) + sin(uv.y * 610.0 - time * 1.4 + uv.x * 80.0)) * 0.00032;
+      vec3 col = texture2D(map, uv).rgb;
+      // a scattering of tower windows switches on and off
+      vec2 cell = floor(uv * vec2(1400.0, 430.0));
+      float lit = smoothstep(0.42, 0.75, dot(col, vec3(0.62, 0.34, 0.04))) * smoothstep(0.43, 0.46, uv.y) * step(0.84, hash(cell));
+      col *= 1.0 + lit * sin(time * (0.4 + hash(cell + 7.0) * 1.4) + hash(cell + 3.0) * 6.28) * 0.24;
+      gl_FragColor = vec4(col * level, 1.0);
+    }`,
+}
+
+export async function buildRoom(scene, renderer, onProgress) {
+  const manager = new THREE.LoadingManager()
+  manager.onProgress = (_, done, total) => onProgress?.(done / total)
+  const textures = new THREE.TextureLoader(manager)
+  const load = (file, colour = true) =>
+    textures.loadAsync(BASE + file).then((t) => {
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy()
+      if (colour) t.colorSpace = THREE.SRGBColorSpace
+      return t
+    })
+
+  const layout = await fetch(`${BASE}layout.json`).then((r) => r.json())
+  const atlasNames = ['desk', 'shell', 'props', 'plant', 'far']
+  const [gltf, sky, screenMain, screenSide, ...atlases] = await Promise.all([
+    new GLTFLoader(manager).loadAsync(`${BASE}room.glb`),
+    load('sky.jpg', false),
+    load('screen_main.jpg'),
+    load('screen_side.jpg'),
+    ...atlasNames.map((n) => load(`atlas_${n}.jpg`).then((t) => ((t.flipY = false), t))),
+  ])
+  const atlas = Object.fromEntries(atlasNames.map((n, i) => [`atlas_${n}`, atlases[i]]))
+
+  /* ---------- baked meshes ---------- */
+  // Materials are shared per clickable thing, so hovering can light one thing up.
+  const dimmable = []
+  const parts = {}
+  const shared = {}
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return
+    const [group] = o.name.split('__')
+    const kind = o.material.name
+    const id = PARENT[group] ?? (group === 'static' || group === 'chair' || group === 'photos_small' ? null : group)
+    const key = `${id}|${kind}`
+    let material = shared[key]
+    if (!material) {
+      material = atlas[kind]
+        ? new THREE.MeshBasicMaterial({ map: atlas[kind], color: new THREE.Color().setScalar(EXPOSURE), side: THREE.DoubleSide, toneMapped: false })
+        : new THREE.MeshBasicMaterial({ color: new THREE.Color(...(GLOWS[kind] ?? [1, 1, 1])), toneMapped: false })
+      material.userData.base = material.color.clone()
+      shared[key] = material
+      const record = { material, id, glow: !atlas[kind] }
+      dimmable.push(record)
+    }
+    o.material = material
+    o.userData.home = o.position.clone()
+    parts[group === 'static' ? o.name : group] ??= []
+    parts[group === 'static' ? o.name : group].push(o)
+  })
+  scene.add(gltf.scene)
+  const each = (name, fn) => parts[name]?.forEach(fn)
+
+  /* ---------- the view ---------- */
+  const skyUniforms = { map: { value: sky }, time: { value: 0 }, level: { value: 1.04 } }
+  const back = layout.backdrop
+  const backdrop = new THREE.Mesh(
+    new THREE.PlaneGeometry(back.w, back.h),
+    new THREE.ShaderMaterial({ uniforms: skyUniforms, vertexShader: skyShader.vertex, fragmentShader: skyShader.fragment }),
+  )
+  backdrop.position.copy(v3(back.center))
+  scene.add(backdrop)
+
+  const dot = radialTexture()
+  const sprite = (position, color, size, opacity = 1, parent = scene) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
+    s.position.copy(Array.isArray(position) ? v3(position) : position)
+    s.scale.setScalar(size)
+    parent.add(s)
+    return s
+  }
+
+  // The Flyer turns, and a few boats cross the bay.
+  const flyer = new THREE.Group()
+  flyer.position.copy(v3(back.flyer.center))
+  scene.add(flyer)
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2
+    sprite([Math.cos(a) * back.flyer.r, Math.sin(a) * back.flyer.r, 0.05], i % 6 ? '#8fb6ff' : '#ffe1b0', i % 6 ? 0.16 : 0.26, 0.9, flyer)
+  }
+  const water = (v) => 1.35 - ((v - 340) * 29.8) / 1448
+  const boats = [[382, 0.13, 0, '#ffd29a'], [412, -0.08, 0.4, '#bcd6ff'], [368, 0.05, 0.75, '#ff9d8a']].map(([v, speed, offset, color]) => ({
+    speed, offset, light: sprite([0, water(v), -29.8], color, 0.17),
+  }))
+
+  /* ---------- rain on the far side of the glass ---------- */
+  const glass = layout.window
+  const rand = rng(9)
+  const drops = 900
+  const seeds = Array.from({ length: drops }, () => ({
+    x: -2.6 + rand() * 6, z: glass.z - 0.12 - rand() * 2.6, y: rand() * 4, v: 2.6 + rand() * 2.4, l: 0.035 + rand() * 0.08,
+  }))
+  const rainPos = new Float32Array(drops * 6)
+  const rainGeo = new THREE.BufferGeometry()
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3))
+  const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#b7ccff', transparent: true, opacity: 0.16, depthWrite: false }))
+  rain.frustumCulled = false
+  scene.add(rain)
+
+  // Beads of water sitting on the pane itself.
+  const beads = canvasTexture(1024, 704, (ctx) => {
+    const r = rng(31)
+    for (let i = 0; i < 1500; i++) {
+      const x = r() * 1024
+      const y = r() * 704
+      const s = 0.5 + r() * r() * 2.6
+      ctx.fillStyle = `rgba(190,215,255,${0.08 + r() * 0.2})`
+      ctx.beginPath()
+      ctx.ellipse(x, y, s, s * (1.1 + r()), 0, 0, Math.PI * 2)
+      ctx.fill()
+      if (r() > 0.94) ctx.fillRect(x - 0.4, y - 10 - r() * 40, 0.8, 10 + r() * 30)
+    }
+  })
+  const pane = new THREE.Mesh(
+    new THREE.PlaneGeometry(glass.x1 - glass.x0, glass.y1 - glass.y0),
+    new THREE.MeshBasicMaterial({ map: beads, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }),
+  )
+  pane.position.set((glass.x0 + glass.x1) / 2, (glass.y0 + glass.y1) / 2, glass.z - 0.05)
+  scene.add(pane)
+
+  /* ---------- screens ---------- */
+  function screen(info, w, h, draw) {
+    const tex = canvasTexture(w, h, draw)
+    const material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(info.w, info.h), material)
+    m.position.copy(v3(info.center))
+    scene.add(m)
+    return { tex, material }
+  }
+  const main = screen(layout.screens.main, 1294, 394, (ctx, w, h) => {
+    ctx.drawImage(screenMain.image, 0, 0, w, h)
+    const g = ctx.createLinearGradient(0, h * 0.3, 0, h)
+    g.addColorStop(0, 'rgba(6,10,22,0)')
+    g.addColorStop(1, 'rgba(6,10,22,0.88)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#8fe4ff'
+    ctx.font = `500 23px ${MONO}`
+    ctx.fillText(profile.name.toUpperCase(), w / 2, 192)
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `600 58px ${SANS}`
+    ctx.fillText('I build AI products', w / 2, 258)
+    ctx.fillText('end to end.', w / 2, 322)
+    ctx.fillStyle = '#ffc787'
+    ctx.font = `500 23px ${MONO}`
+    ctx.fillText('open projects →', w / 2, 368)
+  })
+  const side = screen(layout.screens.side, 284, 522)
+  function drawChart(t) {
+    const { ctx } = side.tex.userData
+    ctx.drawImage(screenSide.image, 0, 0, 284, 522)
+    const g = ctx.createLinearGradient(0, 235, 0, 370)
+    g.addColorStop(0, 'rgba(6,10,22,0)')
+    g.addColorStop(1, 'rgba(6,10,22,0.92)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 235, 284, 287)
+    ctx.fillStyle = '#8fe4ff'
+    ctx.font = `500 21px ${MONO}`
+    ctx.fillText('BTC cycle', 18, 332)
+    ctx.strokeStyle = '#7ee8a8'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    for (let i = 0; i <= 49; i++) {
+      const y = 418 - i * 1.1 - Math.sin(i * 0.34 + t * 0.7) * 17 - Math.sin(i * 0.93 + t * 1.1) * 5
+      i ? ctx.lineTo(18 + i * 5, y) : ctx.moveTo(18, y)
+    }
+    ctx.stroke()
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i === 0 ? '#ffc787' : '#5d8fe0'
+      ctx.fillRect(18, 450 + i * 21, 70 + (Math.sin(t * 0.5 + i * 1.9) * 0.5 + 0.5) * 170, 10)
+    }
+    side.tex.needsUpdate = true
+  }
+
+  /* ---------- glass, globe and light ---------- */
+  scene.add(new THREE.HemisphereLight('#7f9dff', '#3a1f10', 1.1))
+  const lampLight = new THREE.PointLight('#ffb066', 1.6, 3.5, 1.6)
+  lampLight.position.copy(v3(layout.lamp.bulb))
+  const cubeLight = new THREE.PointLight('#ff9a3c', 0.5, 1.4)
+  cubeLight.position.copy(v3(layout.cube.center)).add(new THREE.Vector3(0, 0.05, 0.12))
+  const front = new THREE.DirectionalLight('#ffd7ae', 2.3)
+  front.position.set(-0.4, 0.8, 1)
+  scene.add(lampLight, cubeLight, front)
+
+  const globe = createGlobe(layout.globe.r)
+  globe.group.position.copy(v3(layout.globe.center))
+  scene.add(globe.group)
+  const spin = { x: 0.28, y: facingRotation(98), idle: true }
+
+  const clearGlass = (color, opacity) =>
+    new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity, roughness: 0.04, metalness: 0.25, clearcoat: 1, depthWrite: false })
+  const cube = new THREE.Group()
+  cube.position.copy(v3(layout.cube.center))
+  const side3 = layout.cube.size
+  const amberGlass = clearGlass('#ffb056', 0.24)
+  amberGlass.emissive.set('#c25a0a')
+  amberGlass.emissiveIntensity = 0.36
+  cube.add(new THREE.Mesh(new THREE.BoxGeometry(side3, side3, side3), amberGlass))
+  cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(side3, side3, side3)), new THREE.LineBasicMaterial({ color: '#ffd9a8', transparent: true, opacity: 0.34, toneMapped: false })))
+  scene.add(cube)
+  const coreGlow = sprite(layout.cube.core, '#ff9a35', 0.3, 0.55)
+  // warm pools spilling onto the desk
+  const pool = (x, y, z, size, color, opacity) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size * 0.55), new THREE.MeshBasicMaterial({ map: dot, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
+    m.rotation.x = -Math.PI / 2
+    m.position.set(x, y, z)
+    scene.add(m)
+    return m
+  }
+  pool(layout.cube.center[0], 0.766, layout.cube.center[2] + 0.1, 0.8, '#ff8a2a', 0.22)
+  pool(layout.lamp.bulb[0] - 0.05, 0.766, layout.lamp.bulb[2] + 0.17, 1.0, '#ffa24a', 0.2)
+
+  const tumbler = new THREE.Group()
+  tumbler.position.copy(v3(layout.tumbler.foot))
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.05, 0.105, 40, 1, true), clearGlass('#dfeaff', 0.2))
+  wall.position.y = 0.0525
+  const whisky = new THREE.Mesh(new THREE.CylinderGeometry(0.0505, 0.0475, 0.036, 40), new THREE.MeshStandardMaterial({ color: '#b4600f', emissive: '#5a2a05', roughness: 0.1, transparent: true, opacity: 0.92 }))
+  whisky.position.y = 0.032
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.0012, 8, 48), new THREE.MeshBasicMaterial({ color: '#cfe0ff', transparent: true, opacity: 0.55 }))
+  rim.rotation.x = Math.PI / 2
+  rim.position.y = 0.105
+  tumbler.add(whisky, wall, rim)
+  scene.add(tumbler)
+
+  const lampGlow = sprite(v3(layout.lamp.bulb).add(new THREE.Vector3(0, -0.012, 0.02)), '#ffae5e', 0.5, 0.42)
+  for (let i = 0; i < 7; i++) sprite([-0.93, 1.5, -1.8 - i * 0.16], '#ff9d4a', 0.17, 0.2)
+  const lensPos = layout.hotspots.mind.center
+  const lensGlow = sprite([lensPos[0] + 0.1, 0.826, lensPos[2] + 0.02], '#ffe2b0', 0.1, 0.7)
+  const beam = new THREE.Mesh(
+    new THREE.ConeGeometry(0.12, 0.55, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: '#ffe6bd', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }),
+  )
+  beam.rotation.z = Math.PI / 2
+  beam.position.set(lensGlow.position.x + 0.275, lensGlow.position.y, lensGlow.position.z)
+  scene.add(beam)
+
+  /* ---------- motion ---------- */
+  const heat = {} // 0..1 per hotspot, eased towards hovered or open
+  let chartAt = -1
+  let dim = 0
+  const spins = { reel: 0, web: 0 }
+
+  return {
+    layout,
+    globe,
+    spin,
+    update(t, dt, { hover, open, schematic, calm }) {
+      const ease = Math.min(1, dt * 6)
+      dim += ((schematic ? 1 : 0) - dim) * Math.min(1, dt * 3.5)
+      for (const id of Object.keys(layout.hotspots)) {
+        const want = hover === id || (open === id && !schematic) ? 1 : 0
+        heat[id] = (heat[id] ?? 0) + (want - (heat[id] ?? 0)) * ease
+      }
+      for (const { material, id, glow } of dimmable) {
+        // hovering lights an object up; once you are close, only a touch
+        const lift = 1 + (id ? heat[id] ?? 0 : 0) * (id === open ? 0.06 : glow ? 0.5 : 0.42)
+        material.color.copy(material.userData.base).multiplyScalar(lift * (1 - dim * (glow ? 0.45 : 0.6)))
+      }
+      skyUniforms.time.value = t
+      skyUniforms.level.value = 1.04 * (1 - dim * 0.58)
+      main.material.color.setScalar(1 - dim * 0.82)
+      side.material.color.setScalar((1 - dim * 0.82) * (1 + (heat.btc ?? 0) * 0.25))
+
+      const h = (id) => heat[id] ?? 0
+      spins.reel += dt * (0.5 + h('mind') * 7)
+      each('reel_a', (o) => (o.rotation.z = -spins.reel))
+      each('reel_b', (o) => (o.rotation.z = -spins.reel * 1.3))
+      beam.material.opacity = h('mind') * (0.1 + Math.sin(t * 31) * 0.018)
+      lensGlow.material.opacity = 0.55 + h('mind') * 0.45
+      spins.web += dt * (0.25 + h('nexus') * 1.8)
+      each('web', (o) => {
+        o.rotation.y = spins.web
+        o.position.y = o.userData.home.y + h('nexus') * 0.025
+        o.scale.setScalar(1 + h('nexus') * 0.12)
+      })
+      each('needle', (o) => (o.rotation.z = 0.55 - Math.sin(t * 0.8) * 0.16 - h('jobs') * (1.25 + Math.sin(t * 9) * 0.08)))
+      each('days', (o) => (o.position.y = o.userData.home.y + h('days') * 0.035))
+      each('writing', (o) => (o.position.y = o.userData.home.y + h('writing') * 0.025))
+      each('talks', (o) => (o.position.y = o.userData.home.y + h('talks') * 0.018))
+
+      const pulse = 0.66 + Math.sin(t * 1.7) * 0.13 + h('chain') * 0.34
+      coreGlow.material.opacity = pulse * (1 - dim * 0.7)
+      coreGlow.scale.setScalar(0.27 + h('chain') * 0.16)
+      cubeLight.intensity = pulse
+      lampGlow.material.opacity = (0.42 + h('plain') * 0.4 * Math.abs(Math.sin(t * 11))) * (1 - dim * 0.7)
+      flyer.rotation.z = t * 0.05
+      for (const b of boats) b.light.position.x = ((((t * b.speed) / 14 + b.offset) % 1) + 1) % 1 * 30 - 15
+
+      if (spin.idle && open !== 'travel' && !calm) spin.y += dt * (0.06 + h('travel') * 1.2)
+      globe.group.rotation.set(spin.x, spin.y, 0, 'XYZ')
+
+      if (!calm) {
+        for (let i = 0; i < drops; i++) {
+          const d = seeds[i]
+          const y = 3.6 - ((((3.6 - d.y + t * d.v) % 4) + 4) % 4)
+          rainPos.set([d.x, y, d.z, d.x - d.l * 0.18, y - d.l, d.z], i * 6)
+        }
+        rainGeo.attributes.position.needsUpdate = true
+      }
+      pane.material.opacity = 0.5 * (1 - dim * 0.5)
+      if (t - chartAt > 0.1) {
+        drawChart(t)
+        chartAt = t
+      }
+    },
+  }
+}

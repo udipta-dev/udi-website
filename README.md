@@ -11,7 +11,18 @@ npm run build   # static site in dist/
 | File | What it holds |
 |---|---|
 | `src/content.js` | All copy, projects, schematics, career, talks, countries |
-| `src/hotspots.js` | Pixel measurements on the artwork. Re-measure when the art changes |
-| `src/plate.js` | Depth, rain, water, live screens, globe |
-| `src/main.js` | Camera, navigation, input, responsive framing |
-| `art/` | Source renders |
+| `blender/room.py` | The room, modelled to match `art/blue-hour-v1.png` |
+| `blender/bake.py` | Bakes lighting into atlases, exports `public/room/` |
+| `blender/textures.py` | Skyline, prints and screen art cut from the render |
+| `src/room.js` | Loads the model; screens, glass, globe, rain, motion |
+| `src/camera.js` | Establishing shot, fly-to-object, window view |
+| `src/main.js` | Navigation, input, responsive layout |
+
+Rebuild the model (macOS):
+
+```bash
+B=/Applications/Blender.app/Contents/MacOS/Blender
+$B -b --factory-startup --python blender/textures.py
+$B -b --factory-startup --python blender/room.py -- preview preview.png 64
+$B -b --factory-startup --python blender/room.py -- bake 192 2048
+```

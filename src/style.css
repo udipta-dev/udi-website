@@ -26,15 +26,20 @@ h1, h2, h3 { line-height: 1.15; text-wrap: balance; margin: 0 0 12px; }
 /* room */
 #stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 #room { position: absolute; inset: 0; display: block; }
-#hotspots { position: absolute; inset: 0; }
-.hot { position: absolute; left: 0; top: 0; padding: 0; background: none; border: 0; border-radius: 10px; }
-.hot i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--warm); border: 2px solid #fff6e8; box-shadow: 0 0 14px 3px rgba(255, 180, 90, 0.7); }
+#hotspots { position: absolute; inset: 0; pointer-events: none; } /* drags and clicks fall through to the room */
+.hot { pointer-events: auto; position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; background: none; border: 0; border-radius: 50%; }
+.hot i { position: absolute; left: 11px; top: 11px; width: 12px; height: 12px; border-radius: 50%; background: var(--warm); border: 2px solid #fff6e8; box-shadow: 0 0 12px 3px rgba(255, 180, 90, 0.65); transition: scale 0.2s; }
 .hot i::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 1px solid var(--warm); animation: ping 2.4s ease-out infinite; }
-.hot span { position: absolute; left: 0; top: 0; padding: 4px 10px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); font: 500 12px/1.5 var(--mono); white-space: nowrap; opacity: 0; transition: opacity 0.18s; pointer-events: none; }
-.hot:hover span, .hot:focus-visible span { opacity: 1; }
-.hot:hover { box-shadow: inset 0 0 0 1px rgba(255, 214, 160, 0.45), 0 0 30px rgba(255, 180, 90, 0.16); }
+.hot span { position: absolute; left: 50%; bottom: 32px; translate: -50% 4px; padding: 4px 11px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); font: 500 12px/1.5 var(--mono); white-space: nowrap; opacity: 0; transition: opacity 0.18s, translate 0.18s; pointer-events: none; }
+.hot.lit span, .hot:hover span, .hot:focus-visible span { opacity: 1; translate: -50% 0; }
+.hot.lit i { scale: 1.35; }
 @keyframes ping { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
-body.viewing #hotspots { display: none; }
+body.viewing #hotspots, body:not(.entered) #hotspots { display: none; }
+#stage.pointing #room { cursor: pointer; }
+#room { cursor: grab; }
+
+#sound { position: absolute; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); cursor: pointer; }
+body.viewing #sound { display: none; }
 
 #top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 16px; padding: max(12px, env(safe-area-inset-top)) 16px 20px; background: linear-gradient(rgba(5, 8, 18, 0.78), transparent); }
 #brand { font-weight: 700; text-decoration: none; margin-right: auto; white-space: nowrap; }
@@ -103,6 +108,8 @@ body.entered #intro { opacity: 0; visibility: hidden; }
 @media (max-width: 800px) {
   #nav { display: none; }
   #rail { display: flex; }
+  #sound { bottom: 82px; }
+  #hint { bottom: 128px; }
 }
 @media (max-aspect-ratio: 5 / 4) {
   #hint { display: block; }

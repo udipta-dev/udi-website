@@ -5,3 +5,5 @@ dist/
 # private working notes and raw photos (may carry GPS data)
 PROFILE.md
 photos/
+blender/tex/bake/
+__pycache__/
