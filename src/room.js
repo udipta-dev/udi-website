@@ -1,11 +1,15 @@
 // The Blender studio, brought to life: baked geometry plus everything that moves or shines.
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { canvasTexture, rng, SANS, MONO } from './util.js'
 import { createGlobe, facingRotation } from './globe.js'
 import { profile } from './content.js'
 
-const BASE = '/room/'
+const BASE = '/room/web/'
+const VERSION = typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'
+// phones get textures at half the size
+const HALF = matchMedia('(max-width: 900px), (pointer: coarse)').matches ? 'm/' : ''
 const PARENT = { reel_a: 'mind', reel_b: 'mind', web: 'nexus', needle: 'jobs', clap: 'bigstar' }
 const GLOWS = {
   glow_led: [1.0, 0.78, 0.5], glow_bulb: [1.0, 0.86, 0.62], glow_core: [0.55, 0.32, 0.13],
@@ -51,20 +55,20 @@ export async function buildRoom(scene, renderer, onProgress) {
   manager.onProgress = (_, done, total) => onProgress?.(done / total)
   const textures = new THREE.TextureLoader(manager)
   const load = (file, colour = true) =>
-    textures.loadAsync(BASE + file).then((t) => {
+    textures.loadAsync(`${file.startsWith('/') ? '' : BASE + HALF}${file}?v=${VERSION}`).then((t) => {
       t.anisotropy = renderer.capabilities.getMaxAnisotropy()
       if (colour) t.colorSpace = THREE.SRGBColorSpace
       return t
     })
 
-  const layout = await fetch(`${BASE}layout.json`).then((r) => r.json())
+  const layout = await fetch(`${BASE}layout.json?v=${VERSION}`).then((r) => r.json())
   const atlasNames = ['desk', 'shell', 'props', 'plant', 'far']
   const [gltf, sky, screenMain, screenSide, ...atlases] = await Promise.all([
-    new GLTFLoader(manager).loadAsync(`${BASE}room.glb`),
-    load('sky.jpg'),
-    load('screen_main.jpg'),
-    load('screen_side.jpg'),
-    ...atlasNames.map((n) => load(`atlas_${n}.jpg`).then((t) => ((t.flipY = false), t))),
+    new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).loadAsync(`${BASE}room.glb?v=${VERSION}`),
+    load('sky.webp'),
+    load('screen_main.webp'),
+    load('screen_side.webp'),
+    ...atlasNames.map((n) => load(`atlas_${n}.webp`).then((t) => ((t.flipY = false), t))),
   ])
   const atlas = Object.fromEntries(atlasNames.map((n, i) => [`atlas_${n}`, atlases[i]]))
 
@@ -148,7 +152,7 @@ export async function buildRoom(scene, renderer, onProgress) {
     })
   }
   if (layout.posters?.about) {
-    const me = await load('../me.jpg').catch(() => null)
+    const me = await load('/me.jpg').catch(() => null)
     const [a, b, , d] = layout.posters.about
     const aspect = (b[0] - a[0]) / (d[1] - a[1])
     if (me) {
@@ -350,6 +354,38 @@ export async function buildRoom(scene, renderer, onProgress) {
   beam.position.set(lensGlow.position.x + 0.275, lensGlow.position.y, lensGlow.position.z)
   scene.add(beam)
 
+  /* ---------- air: lamplight you can see, dust drifting in it, screen light on the desk ---------- */
+  const lampAt = v3(layout.lamp.bulb)
+  const fade = canvasTexture(4, 128, (ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 0, 128)
+    g.addColorStop(0, 'rgba(255,255,255,0.9)')
+    g.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 4, 128)
+  })
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.34, 0.32, 40, 1, true),
+    new THREE.MeshBasicMaterial({ map: fade, color: '#ffb768', transparent: true, opacity: 0.062, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }),
+  )
+  shaft.position.set(lampAt.x, lampAt.y - 0.17, lampAt.z)
+  scene.add(shaft)
+  pool(0.06, 0.767, -2.38, 1.5, '#6f8fd8', 0.09)
+
+  const motes = 240
+  const home = new Float32Array(motes * 3)
+  const air = rand
+  for (let i = 0; i < motes; i++) {
+    const near = i % 3 // some under the lamp, some by the shelf light, the rest across the room
+    const x = near === 0 ? lampAt.x + (air() - 0.5) * 0.6 : near === 1 ? -0.95 + (air() - 0.5) * 0.7 : (air() - 0.5) * 3.2
+    const y = near === 0 ? 0.8 + air() * 0.5 : 0.8 + air() * 1.2
+    home.set([x, y, -2.1 - air() * 0.8], i * 3)
+  }
+  const dustGeo = new THREE.BufferGeometry()
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(home.slice(), 3))
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: dot, color: '#ffd9ad', size: 0.011, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
+  dust.frustumCulled = false
+  scene.add(dust)
+
   /* ---------- motion ---------- */
   const heat = {} // 0..1 per hotspot, eased towards hovered or open
   let chartAt = -1
@@ -416,6 +452,17 @@ export async function buildRoom(scene, renderer, onProgress) {
         }
         rainGeo.attributes.position.needsUpdate = true
       }
+      if (!calm) {
+        const p = dustGeo.attributes.position.array
+        for (let i = 0; i < motes; i++) {
+          p[i * 3] = home[i * 3] + Math.sin(t * 0.17 + i) * 0.035
+          p[i * 3 + 1] = home[i * 3 + 1] + Math.sin(t * 0.11 + i * 2.3) * 0.05
+          p[i * 3 + 2] = home[i * 3 + 2] + Math.cos(t * 0.13 + i * 1.7) * 0.03
+        }
+        dustGeo.attributes.position.needsUpdate = true
+      }
+      dust.material.opacity = 0.5 * (1 - dim * 0.8)
+      shaft.material.opacity = 0.062 * (1 - dim * 0.8) * (1 + h('plain') * 0.9)
       pane.material.opacity = 0.5 * (1 - dim * 0.5)
       if (t - chartAt > 0.1) {
         drawChart(t)

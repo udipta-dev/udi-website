@@ -137,6 +137,16 @@ body.diagram.sheet #expand { right: 12px; bottom: calc(var(--panel) + 10px); }
   #sound { bottom: 82px; }
 }
 
+/* the first thing anyone sees while the room downloads */
+#stage { background: #07090f url('/poster.webp') center / cover no-repeat; }
+
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; }
+.site-nav a { text-decoration: none; }
+.site-nav a.cta { color: var(--ink); }
+.site-foot { max-width: 820px; margin: 0 auto; padding: 28px 20px 48px; border-top: 1px solid var(--line); font-size: 13px; color: #b9c3da; }
+#plain article h2 a { text-decoration: none; }
+#plain img { max-width: 100%; height: auto; }
+
 /* plain site */
 body.plain { overflow: auto; height: auto; }
 body.plain #stage { display: none; }

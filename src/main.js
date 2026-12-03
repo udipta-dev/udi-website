@@ -185,6 +185,7 @@ function route() {
   closeViewer()
   document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === `#${id}`))
   hideSchematic()
+  if (id === 'travel') room.globe.detail()
   if (!state.open) {
     if (wasOpen) play('close')
     room.spin.idle = true

@@ -3,10 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Udipta Basumatari</title>
-    <meta name="description" content="I build AI products, and I get them into the market." />
+    <title>Udipta Basumatari | AI products, built and distributed</title>
+    <!--head-->
     <meta name="theme-color" content="#0a0c14" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/me.jpg" as="image" />
+    <noscript><style>#stage { display: none; } body { overflow: auto; height: auto; }</style></noscript>
   </head>
   <body>
     <script>
@@ -43,8 +46,8 @@
         <a href="#plain">or read the plain site</a>
       </div>
     </div>
-    <div id="plain" hidden></div>
-    <noscript><p style="padding: 24px; color: #fff">Udipta Basumatari. I build and distribute AI products. <a href="https://www.linkedin.com/in/udiptab">LinkedIn</a></p></noscript>
+    <div id="plain"><!--content--></div>
+    <script>document.getElementById('plain').hidden = true</script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

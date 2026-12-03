@@ -62,17 +62,21 @@ export function createGlobe(radius) {
     pin.position.copy(latLonToVec(v.lat, v.lon, radius * 1.015))
   }
 
-  // Map data is large, so it loads after the room is up.
-  const ready = import('world-atlas/countries-50m.json').then((m) => {
-    const topo = m.default
-    countries = feature(topo, topo.objects.countries).features
+  // Map data is large, so a coarse map arrives when the browser is idle,
+  // and the detailed one only when someone opens the globe.
+  const apply = (m) => {
+    countries = feature(m.default, m.default.objects.countries).features
     paint()
-  })
+  }
+  let detailed = null
+  const detail = () => (detailed ??= import('world-atlas/countries-50m.json').then(apply))
+  const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 600))
+  idle(() => import('world-atlas/countries-110m.json').then((m) => !detailed && apply(m)))
 
   return {
     group,
     ball,
-    ready,
+    detail,
     countryAt(uv) {
       const point = [uv.x * 360 - 180, uv.y * 180 - 90]
       return countries.find((c) => geoContains(c, point))?.properties.name ?? null

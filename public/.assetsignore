@@ -1,0 +1,4 @@
+# bake output; the site downloads the optimised copies in room/web
+room/*.jpg
+room/room.glb
+room/layout.json
