@@ -1,0 +1,11 @@
+# The built site, served by Cloudflare on its own domain. Deploy with: npm run ship
+name = "udipta"
+compatibility_date = "2026-12-01"
+workers_dev = true
+routes = [
+  { pattern = "udipta.com", custom_domain = true },
+  { pattern = "www.udipta.com", custom_domain = true },
+]
+
+[assets]
+directory = "./dist"

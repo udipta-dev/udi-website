@@ -7,3 +7,4 @@ PROFILE.md
 photos/
 blender/tex/bake/
 __pycache__/
+.wrangler/

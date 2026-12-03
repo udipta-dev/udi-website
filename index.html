@@ -21,17 +21,22 @@
         <nav id="nav" aria-label="Sections"></nav>
         <a class="cta ghost" href="#plain">Plain site</a>
       </header>
-      <p id="hint">Drag to look around · scroll or pinch to zoom</p>
       <button id="sound" class="cta ghost" aria-pressed="false">Sound off</button>
       <nav id="rail" aria-label="Everything in the room"></nav>
+      <button id="expand" class="cta ghost">Full screen ⤢</button>
+      <div id="viewer" hidden role="dialog" aria-label="Architecture, full screen">
+        <button id="viewer-close" aria-label="Close full screen">×</button>
+        <div id="viewer-body"></div>
+      </div>
       <div id="browser" inert></div>
       <button id="tour" class="cta" hidden></button>
       <aside id="panel" tabindex="-1">
+        <button id="grip" aria-label="Show more or less of the details" aria-expanded="false"></button>
         <button id="close" aria-label="Back to the room">×</button>
         <div id="panel-body"></div>
       </aside>
       <div id="intro">
-        <p class="kicker">Singapore · blue hour</p>
+        <img class="face" src="/me.jpg" alt="" width="112" height="112" />
         <h1>Udipta Basumatari</h1>
         <p>I build AI products, and I get them into the market.</p>
         <button id="enter" class="cta" disabled>Loading the room…</button>
@@ -39,7 +44,7 @@
       </div>
     </div>
     <div id="plain" hidden></div>
-    <noscript><p style="padding: 24px; color: #fff">Udipta Basumatari. I build and distribute AI products. <a href="https://mispriced.fyi">mispriced.fyi</a></p></noscript>
+    <noscript><p style="padding: 24px; color: #fff">Udipta Basumatari. I build and distribute AI products. <a href="https://www.linkedin.com/in/udiptab">LinkedIn</a></p></noscript>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

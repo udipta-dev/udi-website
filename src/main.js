@@ -7,13 +7,14 @@ import './style.css'
 import * as THREE from 'three'
 import { buildRoom } from './room.js'
 import { createRig, clamp } from './camera.js'
-import { LAYOUTS, drawSchematic } from './schematic.js'
+import { LAYOUTS, drawSchematic, schematicSVG, stepsHTML, legendHTML } from './schematic.js'
 import { canvasTexture, SANS, MONO } from './util.js'
 import { spots, projects, travel } from './content.js'
 import { panelHTML, plainHTML, countryHTML, project } from './ui.js'
 import { facingRotation } from './globe.js'
 import { startSound, play, toggleSound } from './sound.js'
 import { createBrowser } from './browser.js'
+import { createEffects } from './effects.js'
 
 const $ = (s) => document.querySelector(s)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -23,8 +24,8 @@ const CLOSE_UP = 1.35 // seconds spent on the object before the camera lifts to 
 
 // Which side each object is best seen from.
 const ANGLES = {
-  index: [0, 0.08, 1], btc: [-0.18, 0.1, 1], travel: [0.22, 0.2, 1], chain: [0.34, 0.34, 1],
-  photos: [0.8, 0.16, 0.62, 1.75], career: [0.85, 0.16, 1], writing: [0.04, 1, 0.75], plain: [-0.25, 0.12, 1],
+  index: [0, 0.08, 1], btc: [-0.18, 0.1, 1], travel: [0.22, 0.2, 1], chain: [0.3, 0.32, 1],
+  photos: [0.8, 0.16, 0.62, 1.75], about: [0, 0.015, 1, 1.4], contact: [-0.16, 0.42, 1, 1.6], career: [0, 0.015, 1], mindbook: [0.04, 1, 0.75], plain: [-0.25, 0.12, 1],
   bigstar: [-0.1, 0.36, 1], days: [0.08, 0.42, 1], jobs: [-0.06, 0.34, 1], mind: [0.34, 0.3, 1], nexus: [-0.34, 0.3, 1], talks: [-0.22, 0.34, 1],
 }
 
@@ -33,11 +34,11 @@ const layer = $('#hotspots')
 const panel = $('#panel')
 const panelBody = $('#panel-body')
 const plain = $('#plain')
-const label = (id) => (id === 'btc' ? 'Market tools' : spots.find((s) => s.id === id)?.label ?? project(id)?.title)
+const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Browse projects' : id === 'mindbook' ? 'Mind Decoded' : spots.find((s) => s.id === id)?.label ?? project(id)?.title)
 const spotFor = (id) => (id === 'rank' ? 'btc' : id)
 
 /* ---------- navigation ---------- */
-const NAV = [['index', 'Projects'], ['blueprints', 'Architecture'], ['career', 'Career'], ['talks', 'Talks'], ['travel', 'Travel'], ['photos', 'Photos'], ['writing', 'Writing']]
+const NAV = [['about', 'About'], ['index', 'Projects'], ['career', 'Career'], ['talks', 'Talks'], ['travel', 'Travel'], ['photos', 'Photos']]
 $('#nav').innerHTML = NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')
 $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
@@ -54,10 +55,10 @@ const go = (id) => {
 }
 
 /* ---------- state ---------- */
-const state = { open: null, since: 0, hover: null, entered: false, enteredAt: 0, instant: reduced, browsing: false }
+const state = { open: null, since: 0, hover: null, entered: false, enteredAt: 0, instant: reduced, browsing: false, tall: false }
 const look = { yaw: 0, pitch: 0, pan: 0, zoom: 1, pointer: { x: 0, y: 0 } }
 const screen = { w: 1, h: 1, sheet: false, panel: 0 }
-let renderer, scene, rig, room, target
+let renderer, scene, rig, room, target, effects
 let schematic = null
 let hotspots = []
 const clock = () => performance.now() / 1000
@@ -66,10 +67,13 @@ function measure() {
   screen.w = innerWidth
   screen.h = innerHeight
   screen.sheet = !(screen.w / screen.h > 1.15 && screen.w >= 640)
-  screen.panel = screen.sheet ? Math.round(screen.h * 0.5) : Math.round(clamp(screen.w * 0.34, 320, 440))
+  // with a diagram showing, a bottom sheet starts low so the diagram gets the screen
+  const low = screen.sheet && Boolean(project(state.open))
+  screen.panel = screen.sheet ? Math.round(screen.h * (state.tall ? 0.82 : low ? 0.34 : 0.5)) : Math.round(clamp(screen.w * 0.34, 320, 440))
   document.body.classList.toggle('sheet', screen.sheet)
   document.documentElement.style.setProperty('--panel', `${screen.panel}px`)
   renderer?.setSize(screen.w, screen.h)
+  effects?.resize()
 }
 
 // The part of the screen not covered by the top bar or the panel.
@@ -108,6 +112,19 @@ function showSchematic(id, delay) {
   schematic = { mesh, tex, L, project: project(id), from: clock() + delay, view: { area, centre, w: w * 1.04, h: h * 1.06 }, sounded: false }
 }
 
+/* ---------- full screen diagram ---------- */
+const viewer = $('#viewer')
+function openViewer() {
+  const p = project(state.open)
+  if (!p) return
+  $('#viewer-body').innerHTML = `<h2>${p.title}</h2>${legendHTML()}<div class="v-diagram">${schematicSVG(p)}</div>${stepsHTML(p)}`
+  viewer.hidden = false
+  $('#viewer-close').focus({ preventScroll: true })
+}
+function closeViewer() {
+  viewer.hidden = true
+}
+
 /* ---------- where the camera wants to be ---------- */
 function aim() {
   const id = state.open
@@ -124,7 +141,8 @@ function aim() {
 }
 
 function route() {
-  const id = decodeURIComponent(location.hash.slice(1))
+  const asked = decodeURIComponent(location.hash.slice(1))
+  const id = asked === 'blueprints' ? 'index' : asked
   const isPlain = id === 'plain' || !room
   document.body.classList.toggle('plain', isPlain)
   plain.hidden = !isPlain
@@ -137,7 +155,7 @@ function route() {
     document.body.classList.remove('viewing')
     return
   }
-  const screenPage = id === 'index' || id.startsWith('screen-')
+  const screenPage = id === 'index' || id === 'about' || id.startsWith('screen-')
   state.browsing = screenPage
   if (screenPage) {
     const wasClosed = !state.open
@@ -147,8 +165,8 @@ function route() {
     panel.classList.remove('open')
     panel.inert = true
     document.body.classList.add('viewing')
-    browser.show(id.startsWith('screen-') ? id.slice(7) : null)
-    document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === '#index'))
+    browser.show(id === 'about' ? 'about' : id.startsWith('screen-') ? id.slice(7) : null)
+    document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === (id === 'about' ? '#about' : '#index')))
     if (wasClosed) play('open')
     return
   }
@@ -158,9 +176,13 @@ function route() {
   state.open = html ? id : null
   state.since = clock()
   state.hover = null
+  state.tall = false
+  measure()
   panel.classList.toggle('open', Boolean(state.open))
   panel.inert = !state.open
   document.body.classList.toggle('viewing', Boolean(state.open))
+  document.body.classList.toggle('diagram', Boolean(project(state.open)))
+  closeViewer()
   document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === `#${id}`))
   hideSchematic()
   if (!state.open) {
@@ -176,10 +198,9 @@ function route() {
   if (spotFor(id) === 'mind') play('mind')
   if (id === 'days') play('days')
   if (id === 'bigstar') play('clap')
-  if (project(id) || id === 'blueprints') {
-    const shown = project(id) ? id : projects[0].id
+  if (project(id)) {
     // Projects with an object get a close look at it first.
-    showSchematic(shown, room.layout.hotspots[spotFor(shown)] && project(id) && !state.instant ? CLOSE_UP : 0)
+    showSchematic(id, room.layout.hotspots[spotFor(id)] && !state.instant ? CLOSE_UP : 0)
   }
 }
 
@@ -205,7 +226,7 @@ function setHover(id) {
 }
 
 /* ---------- objects that do something instead of opening a page ---------- */
-const TOUR = ['career', 'jobs', 'days', 'bigstar', 'mind', 'nexus', 'chain', 'btc', 'travel', 'talks', 'writing']
+const TOUR = ['career', 'bigstar', 'jobs', 'days', 'mind', 'nexus', 'chain', 'btc', 'travel', 'talks']
 let tour = null
 
 function stopTour() {
@@ -228,13 +249,18 @@ function stepTour(i) {
 
 function activate(id) {
   stopTour()
+  if (id === 'keys') return go('index')
+  if (id === 'mindbook') return go('mind')
   if (id === 'sound') return $('#sound').click()
   if (id === 'tour') return stepTour(0)
   go(id)
 }
 
 function buildHotspots() {
-  hotspots = Object.entries(room.layout.hotspots).map(([id, spot]) => {
+  // One marker per destination. The keyboard and script book still click, they just don't repeat a dot.
+  const quiet = new Set(['keys', 'mindbook'])
+  const entries = Object.entries(room.layout.hotspots).filter(([id]) => id !== 'blueprints')
+  hotspots = entries.map(([id, spot]) => {
     const size = spot.size.map((v) => Math.max(v, 0.05))
     const box = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial())
     box.position.set(...spot.center)
@@ -249,7 +275,7 @@ function buildHotspots() {
     el.addEventListener('pointerleave', () => setHover(null))
     el.addEventListener('focus', () => setHover(id))
     el.addEventListener('blur', () => setHover(null))
-    layer.append(el)
+    if (!quiet.has(id)) layer.append(el)
     return { id, box, el, dot: new THREE.Vector3(...spot.dot) }
   })
 }
@@ -332,7 +358,7 @@ const release = (e) => {
     } else if (!state.open) {
       const id = hitSpot(e)
       if (id) activate(id)
-    }
+    } else if (schematic?.mesh.visible && castAt(e, [schematic.mesh])) openViewer()
   }
   drag.on = false
 }
@@ -347,6 +373,7 @@ stage.addEventListener(
 )
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return
+  if (!viewer.hidden) return closeViewer()
   stopTour()
   if (state.open || location.hash === '#plain') go('')
 })
@@ -355,6 +382,14 @@ addEventListener('popstate', route)
 addEventListener('resize', () => {
   measure()
   if (schematic) showSchematic(schematic.project.id, 0)
+})
+$('#expand').addEventListener('click', openViewer)
+$('#viewer-close').addEventListener('click', closeViewer)
+$('#grip').addEventListener('click', () => {
+  state.tall = !state.tall
+  $('#grip').setAttribute('aria-expanded', state.tall)
+  measure()
+  if (schematic && !state.tall) showSchematic(schematic.project.id, 0)
 })
 $('#close').addEventListener('click', () => {
   stopTour()
@@ -404,6 +439,7 @@ async function start() {
   room = await buildRoom(scene, renderer, (p) => ($('#enter').textContent = `Loading ${Math.round(p * 100)}%`))
   rig = createRig(room.layout)
   buildHotspots()
+  effects = createEffects(renderer, scene, rig.camera)
   await renderer.compileAsync(scene, rig.camera)
 
   // The opening move: start out at the glass, then settle back into the room.
@@ -444,7 +480,7 @@ async function start() {
       }
     }
     placeHotspots()
-    renderer.render(scene, rig.camera)
+    effects.render()
   })
 
   if (import.meta.env.DEV) window.__room = { state, look, screen, rig, room, renderer, schematic: () => schematic, target: () => target }

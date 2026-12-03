@@ -23,7 +23,7 @@ def to_web(p):
 bpy.context.view_layer.update()
 bounds = {}
 for ob, atlas, group in PARTS:
-    if not group or atlas == "helper" or group in ("photos_small", "chair"):
+    if not group or atlas == "helper":
         continue
     key = PARENT.get(group, group)
     pts = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
@@ -34,6 +34,7 @@ for ob, atlas, group in PARTS:
 bounds["travel"][1].z = max(bounds["travel"][1].z, GZ + GR)
 bounds["travel"][0].x = min(bounds["travel"][0].x, GX - GR)
 bounds["chain"][1].z = DESK + 0.008 + CUBE
+bounds["contact"][1].z = DESK + 0.125  # the glass is drawn live
 
 hotspots = {}
 for key, (lo, hi) in bounds.items():
@@ -58,6 +59,7 @@ layout = {
     "lamp": {"bulb": to_web((LX, LD, 1.095))},
     "window": {"z": -3.085, "x0": round(X(368, 3.085), 4), "x1": 2.38, "y0": round(Z(627, 3.085), 4), "y1": 2.5},
     "needle": {"pivot": to_web((AX, AD - 0.005, AZ + 0.006))},
+    "posters": {key: [to_web(p) for p in quad] for key, quad in POSTERS.items()},
 }
 with open(os.path.join(OUT, "layout.json"), "w") as f:
     json.dump(layout, f, indent=1)

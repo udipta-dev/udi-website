@@ -95,11 +95,13 @@ red = material("red", (0.55, 0.035, 0.02), 0.5)
 ink = material("ink", (0.012, 0.012, 0.016), 0.6)
 leaf_a = material("leaf_a", (0.030, 0.115, 0.022), 0.45)
 leaf_b = material("leaf_b", (0.070, 0.190, 0.035), 0.45)
+leaf_c = material("leaf_c", (0.140, 0.260, 0.040), 0.40)
+leaf_d = material("leaf_d", (0.016, 0.068, 0.018), 0.50)
 stem = material("stem", (0.045, 0.075, 0.020), 0.7)
 ceramic = material("ceramic", (0.045, 0.040, 0.038), 0.35)
 led = material("glow_led", (0, 0, 0), 1, 0, (1.0, 0.56, 0.22), 4.5)
 bulb = material("glow_bulb", (0, 0, 0), 1, 0, (1.0, 0.70, 0.40), 7.0)
-spark = material("glow_core", (0, 0, 0), 1, 0, (1.0, 0.50, 0.13), 6.5)
+spark = material("glow_core", (0, 0, 0), 1, 0, (1.0, 0.50, 0.13), 1.7)
 node_glow = material("glow_node", (0, 0, 0), 1, 0, (1.0, 0.74, 0.42), 3.0)
 lens_glow = material("glow_lens", (0, 0, 0), 1, 0, (1.0, 0.85, 0.60), 3.0)
 glass_dark = material("lens", (0.02, 0.04, 0.09), 0.08, 0.6)
@@ -279,13 +281,14 @@ for z0, z1 in ((0.56, 0.69), (0.40, 0.545), (0.06, 0.385)):
     box("drawer", X(1456, 2.11), 2.0, 2.103, 2.12, z0, z1, wood, "desk", bevel=0.004)
     box("pull", 1.18, 1.36, 2.092, 2.104, (z0 + z1) / 2 - 0.004, (z0 + z1) / 2 + 0.004, black, "desk", bevel=0.002)
 box("desk_back", -0.4, 0.92, 2.93, 2.95, 0.0, DESK - 0.047, wood_dark, "desk", bevel=0)
+box("desk_trim", -1.55, 2.05, 2.0715, 2.0755, DESK - 0.028, DESK - 0.021, brass, "desk", bevel=0.0006)
 
 # ---------------------------------------------------------------- chair
 CHX, CHD = 0.172, 1.76
 
 
 def soft(name, x0, x1, y0, y1, z0, z1, radius, mat=leather, bend=0.0):
-    ob = box(name, x0, x1, y0, y1, z0, z1, mat, "desk", "chair", radius, None, 5)
+    ob = box(name, x0, x1, y0, y1, z0, z1, mat, "desk", "tour", radius, None, 5)
     if bend:
         bm = bmesh.new()
         bm.from_mesh(ob.data)
@@ -305,21 +308,21 @@ for i in range(25):
     x = X(764, CHD) + 0.012 + t * (X(1194, CHD) - X(764, CHD) - 0.024)
     k = (t * 2 - 1) ** 2
     edge.append((x, CHD - 0.032 - 0.05 * k, Z(749, CHD) - 0.008 - 0.016 * k ** 3))
-tube("piping", [(edge[0][0], edge[0][1], 0.57)] + edge + [(edge[-1][0], edge[-1][1], 0.57)], 0.0055, material("piping", (0.16, 0.095, 0.055), 0.35), "desk", "chair", smooth_path=False)
-tube("seam", [(x, y - 0.001, z - 0.055) for x, y, z in edge[1:-1]], 0.0022, black, "desk", "chair", smooth_path=False)
+tube("piping", [(edge[0][0], edge[0][1], 0.57)] + edge + [(edge[-1][0], edge[-1][1], 0.57)], 0.0055, material("piping", (0.16, 0.095, 0.055), 0.35), "desk", "tour", smooth_path=False)
+tube("seam", [(x, y - 0.001, z - 0.055) for x, y, z in edge[1:-1]], 0.0022, black, "desk", "tour", smooth_path=False)
 soft("chair_seat", CHX - 0.25, CHX + 0.25, 1.40, 1.80, 0.40, 0.48, 0.03)
-cylinder("chair_spine", (CHX, CHD + 0.01, 0.40), (CHX, CHD + 0.01, 0.62), 0.028, black, "desk", "chair")
-cylinder("chair_post", (CHX, 1.62, 0.07), (CHX, 1.62, 0.41), 0.032, steel, "desk", "chair")
+cylinder("chair_spine", (CHX, CHD + 0.01, 0.40), (CHX, CHD + 0.01, 0.62), 0.028, black, "desk", "tour")
+cylinder("chair_post", (CHX, 1.62, 0.07), (CHX, 1.62, 0.41), 0.032, steel, "desk", "tour")
 for i in range(5):
     a = i / 5 * math.tau + 0.3
     end = (CHX + math.cos(a) * 0.30, 1.62 + math.sin(a) * 0.30, 0.045)
-    cylinder("chair_leg", (CHX, 1.62, 0.09), end, 0.022, black, "desk", "chair")
-    sphere("castor", (end[0], end[1], 0.025), 0.025, black, "desk", "chair", sub=2)
+    cylinder("chair_leg", (CHX, 1.62, 0.09), end, 0.022, black, "desk", "tour")
+    sphere("castor", (end[0], end[1], 0.025), 0.025, black, "desk", "tour", sub=2)
 for u0, u1 in ((672, 742), (1198, 1280)):
     x0, x1 = X(u0, 1.72), X(u1, 1.72)
     soft("armrest", x0, x1, 1.55, 1.80, Z(884, 1.72), Z(851, 1.72), 0.015)
     inner = x1 - 0.015 if u0 < 900 else x0 + 0.015
-    tube("arm_post", [(inner, 1.72, 0.66), (inner, 1.74, 0.52), (CHX + (inner - CHX) * 0.7, 1.74, 0.45)], 0.013, black, "desk", "chair")
+    tube("arm_post", [(inner, 1.72, 0.66), (inner, 1.74, 0.52), (CHX + (inner - CHX) * 0.7, 1.74, 0.45)], 0.013, black, "desk", "tour")
 
 # ---------------------------------------------------------------- monitor, side screen, desk tools
 MD = 2.72
@@ -332,7 +335,7 @@ box("side_screen", X(1191, SD), X(1346, SD), SD, SD + 0.03, DESK + 0.012, Z(362,
 box("side_foot", X(1200, SD), X(1340, SD), SD - 0.05, SD + 0.06, DESK, DESK + 0.012, black, group="btc", bevel=0.003)
 
 box("desk_mat", -0.405, 0.775, 2.30, 2.62, DESK, DESK + 0.006, matte, "desk", bevel=0.002)
-box("keyboard", -0.106, 0.346, 2.40, 2.525, DESK + 0.006, DESK + 0.027, satin, bevel=0.005)
+box("keyboard", -0.106, 0.346, 2.40, 2.525, DESK + 0.006, DESK + 0.027, satin, group="keys", bevel=0.005)
 for row in range(5):
     cols = 15
     for c in range(cols):
@@ -340,18 +343,26 @@ for row in range(5):
         y = 2.410 + row * 0.022
         if row == 0 and 4 <= c <= 9:
             if c == 4:
-                box("space", x, x + 0.172, y, y + 0.018, DESK + 0.026, DESK + 0.035, ceramic, bevel=0.002)
+                box("space", x, x + 0.172, y, y + 0.018, DESK + 0.026, DESK + 0.035, ceramic, group="keys", bevel=0.002)
             continue
-        box("key", x, x + 0.025, y, y + 0.018, DESK + 0.026, DESK + 0.035, ceramic, bevel=0.0018, segments=1)
+        hot = (row == 4 and c == 0) or (row == 1 and c == 14)  # escape and return
+        box("key", x, x + 0.025, y, y + 0.018, DESK + 0.026, DESK + 0.035, orange if hot else ceramic, group="keys", bevel=0.0018, segments=1)
 puck_d = 2.48
-lathe("puck", [(0.0, 0), (0.038, 0), (0.040, 0.006), (0.040, 0.030), (0.035, 0.036), (0.0, 0.036)], (X(680, puck_d), puck_d, DESK + 0.006), satin)
-sphere("mouse", (X(1129, 2.44), 2.44, DESK + 0.012), 0.045, satin, scale=(1.0, 0.7, 0.55))
+lathe("puck", [(0.0, 0), (0.038, 0), (0.040, 0.006), (0.040, 0.030), (0.035, 0.036), (0.0, 0.036)], (X(680, puck_d), puck_d, DESK + 0.006), satin, group="sound")
+ring("puck_light", (X(680, puck_d), puck_d, DESK + 0.0428), 0.027, 0.0017, material("glow_puck", (0, 0, 0), 1, 0, (0.35, 0.8, 1.0), 2.5), "glow", "sound", normal=(0, 0, 1))
+for k in range(3):
+    ring("puck_mesh", (X(680, puck_d), puck_d, DESK + 0.0122 + k * 0.007), 0.0403, 0.0009, steel, group="sound", normal=(0, 0, 1))
+sphere("mouse", (X(1129, 2.44), 2.44, DESK + 0.012), 0.045, satin, group="keys", scale=(1.0, 0.7, 0.55))
+cylinder("wheel", (X(1129, 2.44) - 0.004, 2.432, DESK + 0.034), (X(1129, 2.44) + 0.004, 2.432, DESK + 0.034), 0.008, steel, group="keys")
 
 # ---------------------------------------------------------------- lamp (the light switch)
 LD = 2.69
 LX = X(1542.5, LD)
 lathe("lamp_base", [(0.0, 0), (0.060, 0), (0.062, 0.006), (0.062, 0.232), (0.056, 0.238), (0.0, 0.238)], (LX, LD, DESK), brass, group="plain")
 cylinder("lamp_stem", (LX, LD, DESK + 0.23), (LX, LD, 1.17), 0.0095, brass, group="plain")
+for h, r in ((0.014, 0.0635), (0.206, 0.0635)):
+    ring("lamp_band", (LX, LD, DESK + h), r, 0.0022, brass, group="plain", normal=(0, 0, 1))
+box("lamp_switch", LX - 0.006, LX + 0.006, LD - 0.066, LD - 0.060, DESK + 0.060, DESK + 0.082, black, group="plain", bevel=0.0015)
 dome = [(0.176, 1.086), (0.172, 1.110), (0.152, 1.140), (0.115, 1.165), (0.062, 1.181), (0.012, 1.188), (0.0, 1.188)]
 inside = [(0.0, 1.180), (0.060, 1.173), (0.112, 1.157), (0.148, 1.133), (0.166, 1.104), (0.168, 1.088), (0.176, 1.086)]
 lathe("lamp_dome", dome, (LX, LD, 0), black, group="plain", steps=56)
@@ -361,7 +372,8 @@ lathe("lamp_bulb", [(0.0, 0), (0.075, 0.001), (0.06, 0.018), (0.0, 0.022)], (LX,
 
 # ---------------------------------------------------------------- whisky coaster
 GD = 2.47
-box("coaster", X(1374, GD), X(1466, GD), GD - 0.075, GD + 0.075, DESK, DESK + 0.014, black, bevel=0.004)
+box("coaster", X(1374, GD), X(1466, GD), GD - 0.075, GD + 0.075, DESK, DESK + 0.014, black, group="contact", bevel=0.004)
+ring("coaster_trim", (X(1420, GD), GD, DESK + 0.0152), 0.064, 0.0018, brass, group="contact", normal=(0, 0, 1))
 
 # ---------------------------------------------------------------- the globe stand
 TD = 2.80
@@ -379,6 +391,8 @@ QX = X(273, CD)
 CUBE = 0.162
 box("cube_base", QX - 0.088, QX + 0.088, CD - 0.088, CD + 0.088, DESK, DESK + 0.008, brass, group="chain", bevel=0.002)
 core_c = (QX, CD, DESK + 0.075)
+for k in range(3):  # nested rings holding the light
+    ring("orbit", (QX, CD, DESK + 0.082), 0.050 + k * 0.008, 0.0008, gold, "props", "chain", normal=(math.sin(k * 2.1), math.cos(k * 1.3) - 0.2, 0.55 + 0.2 * k))
 for i in range(26):
     a, b = random.uniform(0, math.tau), random.uniform(0.2, 1.0)
     end = (core_c[0] + math.cos(a) * 0.062 * b, core_c[1] + math.sin(a) * 0.062 * b, core_c[2] + random.uniform(-0.06, 0.06))
@@ -388,48 +402,35 @@ for i in range(26):
     sphere("mote", end, 0.0019, spark, "glow", "chain", sub=1)
 sphere("core", core_c, 0.009, spark, "glow", "chain", sub=2)
 
-# ---------------------------------------------------------------- the book: Mispriced
+# ---------------------------------------------------------------- the script book: Mind Decoded
 BD0, BD1 = 2.272, 2.468
 bx0, bx1 = X(325, BD0), X(512, BD0)
-box("book_bottom", bx0, bx1, BD0, BD1, DESK, DESK + 0.006, black, group="writing", bevel=0.002)
-box("pages", bx0 + 0.004, bx1 - 0.006, BD0 + 0.003, BD1 - 0.004, DESK + 0.006, DESK + 0.031, cream, group="writing", bevel=0.001)
-box("book_spine", bx0, bx0 + 0.006, BD0, BD1, DESK, DESK + 0.037, black, group="writing", bevel=0.002)
-box("book_top", bx0, bx1, BD0, BD1, DESK + 0.031, DESK + 0.038, black, group="writing", bevel=0.002)
-text("title", "MISPRICED", 0.037, Matrix.Translation(((bx0 + bx1) / 2, (BD0 + BD1) / 2 + 0.012, DESK + 0.0385)), gold, group="writing")
-box("rule", (bx0 + bx1) / 2 - 0.07, (bx0 + bx1) / 2 + 0.07, 2.343, 2.345, DESK + 0.038, DESK + 0.0388, gold, group="writing", bevel=0)
+box("book_bottom", bx0, bx1, BD0, BD1, DESK, DESK + 0.006, black, group="mindbook", bevel=0.002)
+box("pages", bx0 + 0.004, bx1 - 0.006, BD0 + 0.003, BD1 - 0.004, DESK + 0.006, DESK + 0.031, cream, group="mindbook", bevel=0.001)
+box("book_spine", bx0, bx0 + 0.006, BD0, BD1, DESK, DESK + 0.037, black, group="mindbook", bevel=0.002)
+box("book_top", bx0, bx1, BD0, BD1, DESK + 0.031, DESK + 0.038, black, group="mindbook", bevel=0.002)
+text("title", "MIND", 0.040, Matrix.Translation(((bx0 + bx1) / 2, (BD0 + BD1) / 2 + 0.036, DESK + 0.0385)), gold, group="mindbook")
+text("title2", "DECODED", 0.040, Matrix.Translation(((bx0 + bx1) / 2, (BD0 + BD1) / 2 - 0.010, DESK + 0.0385)), gold, group="mindbook")
+box("rule", (bx0 + bx1) / 2 - 0.07, (bx0 + bx1) / 2 + 0.07, 2.322, 2.324, DESK + 0.038, DESK + 0.0388, gold, group="mindbook", bevel=0)
 
 
 # ---------------------------------------------------------------- framed prints (career)
-def leaning(name, left, right, art, group):
-    """left/right: (u, foot row, head row) for each upright edge of the frame."""
-    corners = []
-    for u, foot, head in (left, right):
-        d = ON_DESK(foot)
-        corners.append((Vector((X(u, d), d, DESK)), Vector((X(u, d) - 0.012, d + 0.004, Z(head, d)))))
-    (bl, tl), (br, tr) = corners
-    along = (br - bl).normalized()
-    out = along.cross(Vector((0, 0, 1))).normalized()  # towards the room
-    if out.x < 0:
-        out = -out
-    at = lambda s, t, lift: (bl.lerp(br, s)).lerp(tl.lerp(tr, s), t) + out * lift
-    quad = lambda s0, s1, t0, t1, lift: [at(s0, t0, lift), at(s1, t0, lift), at(s1, t1, lift), at(s0, t1, lift)]
-    panel(name + "_back", quad(0, 1, 0, 1, -0.012), black, "props", group)
-    panel(name + "_mat", quad(0.04, 0.96, 0.018, 0.982, 0.002), cream, "props", group)
-    print_mat = material(name + "_art", (1, 1, 1), 0.65, 0, (1, 1, 1), 0.035, os.path.join(TEX, art))
-    panel(name + "_print", quad(0.20, 0.80, 0.105, 0.895, 0.004), print_mat, "props", group)
-    for s0, s1, t0, t1 in ((0, 0.05, 0, 1), (0.95, 1, 0, 1), (0.05, 0.95, 0, 0.022), (0.05, 0.95, 0.978, 1)):
-        front = quad(s0, s1, t0, t1, 0.012)
-        back = quad(s0, s1, t0, t1, -0.012)
-        bm = bmesh.new()
-        v = [bm.verts.new(p) for p in front + back]
-        for f in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
-            bm.faces.new([v[i] for i in f])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        from_bmesh(name + "_rail", bm, black, "props", group, 0.0015)
+POSTERS = {}  # where the website prints the career wall
 
 
-leaning("big", (119, 678, 273), (240, 650, 297), "print_tall.jpg", "career")
-leaning("small", (4, 726, 497), (121, 681, 490), "print_small.jpg", "photos_small")
+def framed(name, u0, u1, v0, v1, depth, group):
+    """An upright frame hung square to the viewer, placed by its edges in the concept art."""
+    x0, x1, z0, z1 = X(u0, depth), X(u1, depth), Z(v1, depth), Z(v0, depth)
+    rail = 0.012
+    box(name + "_back", x0, x1, depth + 0.004, depth + 0.018, z0, z1, black, group=group, bevel=0.0012)
+    panel(name + "_mat", [(x0 + rail, depth + 0.002, z0 + rail), (x1 - rail, depth + 0.002, z0 + rail), (x1 - rail, depth + 0.002, z1 - rail), (x0 + rail, depth + 0.002, z1 - rail)], cream, "props", group)
+    for xa, xb, za, zb in ((x0, x0 + rail, z0, z1), (x1 - rail, x1, z0, z1), (x0 + rail, x1 - rail, z0, z0 + rail), (x0 + rail, x1 - rail, z1 - rail, z1)):
+        box(name + "_rail", xa, xb, depth - 0.008, depth + 0.006, za, zb, brass if group == "about" else black, group=group, bevel=0.0016)
+    POSTERS[group] = [(x0 + rail, depth + 0.0008, z0 + rail), (x1 - rail, depth + 0.0008, z0 + rail), (x1 - rail, depth + 0.0008, z1 - rail), (x0 + rail, depth + 0.0008, z1 - rail)]
+
+
+framed("me", 6, 136, 282, 478, 2.928, "about")
+framed("cv", 150, 292, 266, 562, 2.928, "career")
 
 # ---------------------------------------------------------------- shelf, cameras, plant
 box("shelf", -1.75, X(180, 1.55), 1.56, 2.96, 1.512, 1.600, wood_shelf, "shell", bevel=0.006)
@@ -452,6 +453,16 @@ def camera_prop(name, cx, cd, z, w, h, angle):
     for x in (0.26, 0.38):
         cylinder(name + "_dial", place(w * x, 0, h * 0.94), place(w * x, 0, h * 1.03), 0.009, silver, group="photos")
     lx = w * 0.08
+    slab(name + "_grip", -w * 0.40, -0.027, h * 0.40, w * 0.17, 0.012, h * 0.72, leather, 0.004)
+    slab(name + "_leather", w * 0.30, -0.027, h * 0.36, w * 0.34, 0.003, h * 0.55, leather, 0.001)
+    slab(name + "_shoe", w * 0.05, 0, h * 0.965, w * 0.14, 0.022, h * 0.04, black, 0.001)
+    slab(name + "_window", w * 0.33, -0.026, h * 0.86, w * 0.13, 0.003, h * 0.09, glass_dark, 0.001)
+    cylinder(name + "_release", place(-w * 0.40, 0, h * 0.945), place(-w * 0.40, 0, h * 1.00), 0.0055, brass, group="photos")
+    sphere(name + "_dot", place(w * 0.43, -0.029, h * 0.66), 0.0042, red, group="photos", sub=2)
+    for depth, radius, thick in ((-0.047, 0.355, 0.0022), (-0.062, 0.315, 0.0016), (-0.076, 0.305, 0.0020)):
+        ring(name + "_knurl", place(lx, depth, h * 0.42), h * radius, thick, silver, group="photos", normal=tuple(rot @ Vector((0, 1, 0))))
+    for side in (-1, 1):
+        tube(name + "_strap", [place(side * w * 0.50, 0, h * 0.74), place(side * w * 0.62, -0.012, h * 0.42), place(side * w * 0.56, -0.050, 0.006), place(side * w * 0.30, -0.095, 0.004)], 0.0032, leather, "props", "photos")
     cylinder(name + "_mount", place(lx, -0.024, h * 0.42), place(lx, -0.044, h * 0.42), h * 0.34, silver, group="photos")
     cylinder(name + "_barrel", place(lx, -0.044, h * 0.42), place(lx, -0.078, h * 0.42), h * 0.30, black, group="photos")
     cylinder(name + "_glass", place(lx, -0.078, h * 0.42), place(lx, -0.080, h * 0.42), h * 0.19, glass_dark, group="photos")
@@ -483,7 +494,7 @@ lathe("pot", [(0.0, 0), (0.05, 0), (0.072, 0.10), (0.078, 0.115), (0.066, 0.115)
 for _ in range(170):  # crown
     p = Vector((random.gauss(-0.82, 0.10), random.gauss(2.62, 0.09), random.gauss(1.86, 0.10)))
     if p.z > 1.69:
-        leaf(p, random.uniform(0.045, 0.085), random.choice((leaf_a, leaf_a, leaf_b)))
+        leaf(p, random.uniform(0.040, 0.082), random.choice((leaf_a, leaf_a, leaf_b, leaf_c, leaf_d)))
 for u_pts in ([(380, 70), (430, 130), (438, 215), (428, 280), (436, 330)], [(395, 100), (468, 55), (505, 20), (540, -30)], [(370, 150), (400, 205), (462, 232), (466, 262)], [(300, 60), (250, -10), (200, -60)]):
     d0 = 2.55 + random.uniform(-0.12, 0.18)
     pts = [Vector((X(u, d0), d0 + i * 0.015, Z(v, d0))) for i, (u, v) in enumerate(u_pts)]
@@ -491,7 +502,7 @@ for u_pts in ([(380, 70), (430, 130), (438, 215), (428, 280), (436, 330)], [(395
     for a, b in zip(pts, pts[1:]):
         for k in range(5):
             p = a.lerp(b, (k + random.random()) / 5) + Vector((random.uniform(-0.03, 0.03), random.uniform(-0.03, 0.03), random.uniform(-0.01, 0.02)))
-            leaf(p, random.uniform(0.032, 0.062), random.choice((leaf_a, leaf_b)))
+            leaf(p, random.uniform(0.030, 0.062), random.choice((leaf_a, leaf_b, leaf_c, leaf_d)))
 
 # ---------------------------------------------------------------- card deck: 18 Days
 KD = 2.17
@@ -730,8 +741,8 @@ def light(kind, name, loc, power, color, size=0.1, rot=None, size_y=None, radius
 WARM = (1.0, 0.56, 0.26)
 light("POINT", "lamp", (LX, LD, 1.075), 12.0, WARM, radius=0.05)
 light("POINT", "lamp_up", (LX, LD - 0.02, 1.24), 0.7, WARM, radius=0.08)
-light("POINT", "cube", (QX, CD - 0.11, DESK + 0.10), 2.6, (1.0, 0.50, 0.16), radius=0.05)
-light("POINT", "cube_top", (QX, CD, DESK + 0.23), 1.4, (1.0, 0.50, 0.16), radius=0.05)
+light("POINT", "cube", (QX, CD - 0.11, DESK + 0.10), 0.75, (1.0, 0.50, 0.16), radius=0.05)
+light("POINT", "cube_top", (QX, CD, DESK + 0.23), 0.3, (1.0, 0.50, 0.16), radius=0.05)
 light("AREA", "shelf", (-0.93, 2.28, 1.495), 5.5, WARM, 0.06, (0, math.radians(18), 0), 1.05)
 light("AREA", "shelf_face", (-1.25, 2.45, 1.47), 4.2, WARM, 0.35, (math.radians(25), 0, 0), 0.25)
 light("AREA", "window", (0.35, 2.98, 1.75), 11.0, (0.30, 0.48, 1.0), 2.9, (math.radians(-100), 0, 0), 1.5)

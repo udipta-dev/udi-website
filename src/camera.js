@@ -10,7 +10,7 @@ const NEAR = 0.05
 // Screen pixels per concept-art pixel. Wide screens see the whole desk (the room
 // carries on above and below); tall phones stand back a little and look around.
 export const scaleFor = (screen, art) =>
-  screen.w < screen.h ? (screen.h / art.h) * 0.84 : Math.min(screen.w / art.w, screen.h / art.h) * 1.01
+  screen.w < screen.h ? (screen.h / art.h) * 0.84 : Math.min(screen.w / art.w, screen.h / art.h) * 0.975
 
 export function createRig(layout) {
   const { f: F, cu, hv, eye } = layout.camera

@@ -2,19 +2,23 @@
 import './browser.css'
 import { profile, projects } from './content.js'
 import { schematicSVG, stepsHTML, legendHTML, aiSummary } from './schematic.js'
-import { project, facts, extraCards } from './ui.js'
+import { project, facts, proof, stack, actions, extraCards } from './ui.js'
+import { aboutHTML, countUp } from './about.js'
 
-const clever = (p) => p.nodes.some((n) => n.k === 'ai' || n.k === 'agent')
 const embedURL = (p) => (p.embed === true ? p.link.url : p.embed || null)
 const address = (p) => (!p ? 'udipta://projects' : p.link ? p.link.url.replace('https://', '') : p.id === 'chain' ? 'udipta://off-the-record' : `udipta://${p.id}`)
 
+const thumb = (p) =>
+  p.shot ? `<img src="${p.shot}" alt="" loading="lazy">` : p.icon ? `<span class="blank"><img src="${p.icon}" alt=""></span>` : `<span class="blank">${p.title}</span>`
+
 const card = (p) => `<a class="card" href="#screen-${p.id}">
-  ${p.shot ? `<img src="${p.shot}" alt="" loading="lazy">` : `<span class="blank">${p.title}</span>`}
-  <strong>${p.title}</strong><span>${p.tag}</span><em class="${clever(p) ? 'on' : ''}">${aiSummary(p)}</em></a>`
+  ${thumb(p)}
+  <strong>${p.icon ? `<img class="chip-mark" src="${p.icon}" alt="">` : ''}${p.title}</strong><span class="tag">${p.tag}</span><em>${aiSummary(p)}</em></a>`
 
 const home = () => `
   <div class="b-hero"><p class="kicker">${profile.name}</p><h2>${profile.line}</h2></div>
-  <div class="cards">${projects.map(card).join('')}</div>
+  <h3>Key work</h3><div class="cards key">${projects.filter((p) => p.key).map(card).join('')}</div>
+  <h3>Also shipped</h3><div class="cards">${projects.filter((p) => !p.key).map(card).join('')}</div>
   <h3>More builds</h3><div class="cards small">${extraCards()}</div>`
 
 function tabsFor(p) {
@@ -25,13 +29,12 @@ function view(p, tab) {
   if (tab === 'look') return `<img class="b-shot" src="${p.shot}" alt="Screenshot of ${p.title}">`
   if (tab === 'live')
     return `<iframe class="b-live" src="${embedURL(p)}" title="${p.title}, live" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>`
-  return `<p class="ai-chip${clever(p) ? ' on' : ''}">${aiSummary(p)}</p>${legendHTML(p)}<div class="b-diagram">${schematicSVG(p)}</div>${stepsHTML(p)}<p class="built">${p.built}</p>`
+  return `<h3>The AI in it</h3>${stack(p)}<p class="built">${p.built}</p>${legendHTML()}<div class="b-diagram">${schematicSVG(p)}</div>${stepsHTML(p)}`
 }
 
 const page = (p, tab) => `
-  <div class="b-head"><div><p class="kicker">${p.tag}</p><h2>${p.title}</h2></div>
-    ${p.link ? `<a class="cta" href="${p.link.url}" target="_blank" rel="noopener">Open live ↗</a>` : ''}</div>
-  <p class="b-blurb">${p.blurb}</p>${facts(p.facts)}
+  <div class="b-head"><div class="b-title">${p.icon ? `<img class="mark" src="${p.icon}" alt="">` : ''}<div><p class="kicker">${p.tag}</p><h2>${p.title}</h2></div></div>${actions(p, true)}</div>
+  <p class="b-blurb">${p.blurb}</p>${proof(p)}${facts(p.facts)}
   <div class="b-switch" role="tablist">${tabsFor(p).map(([id, label]) => `<button role="tab" data-view="${id}" aria-selected="${id === tab}">${label}</button>`).join('')}</div>
   <div id="b-view">${view(p, tab)}</div>`
 
@@ -44,7 +47,7 @@ export function createBrowser(root) {
         <div class="b-address"></div>
         <a class="b-close" href="#" aria-label="Back to the room">×</a>
       </div>
-      <nav class="b-tabs" aria-label="Projects">${[['index', 'All projects'], ...projects.map((p) => [`screen-${p.id}`, p.title])].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
+      <nav class="b-tabs" aria-label="Pages">${[['about', 'About me'], ['index', 'All projects'], ...projects.map((p) => [`screen-${p.id}`, p.title])].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
       <div class="b-body"></div>
     </div>`
   const win = root.querySelector('.b-window')
@@ -61,12 +64,15 @@ export function createBrowser(root) {
   })
 
   return {
+    // id: a project id, 'about', or nothing for the list of all projects
     show(id) {
-      current = id ? project(id) : null
-      body.innerHTML = current ? page(current, tabsFor(current)[0][0]) : home()
+      const about = id === 'about'
+      current = id && !about ? project(id) : null
+      body.innerHTML = about ? aboutHTML() : current ? page(current, tabsFor(current)[0][0]) : home()
+      if (about) countUp(body)
       body.scrollTop = 0
-      bar.textContent = address(current)
-      const hash = current ? `#screen-${current.id}` : '#index'
+      bar.textContent = about ? 'udipta://about' : address(current)
+      const hash = about ? '#about' : current ? `#screen-${current.id}` : '#index'
       tabs.forEach((a) => a.setAttribute('aria-current', a.hash === hash))
       tabs.find((a) => a.hash === hash)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
       root.classList.add('open')
