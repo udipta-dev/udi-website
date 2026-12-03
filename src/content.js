@@ -6,7 +6,7 @@ export const profile = {
   line: 'I build AI products end to end, then explain how they work.',
   place: 'Singapore',
   intro:
-    '16+ years across platform, agency and advertiser roles in ad and marketing technology. Today an Expert Solution Consultant at Adobe, and a builder of AI products after hours.',
+    '16+ years across platform, agency and advertiser roles in ad and marketing technology. Today an Expert Solution Consultant at Adobe, co-founder of the streaming platform NK BigStar, and a builder of AI products after hours.',
   links: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/udiptab' },
     { label: 'Mispriced', url: 'https://mispriced.fyi' },
@@ -54,6 +54,25 @@ export const projects = [
       n('db', 3, 2, 'Database', 'Cloudflare D1'),
     ],
     edges: [['cards', 'engine'], ['ai', 'engine'], ['engine', 'log'], ['log', 'ui'], ['engine', 'api'], ['api', 'db']],
+  },
+  {
+    id: 'bigstar',
+    object: 'The main screen',
+    title: 'NK BigStar',
+    tag: 'Streaming platform, co-founder',
+    blurb:
+      'A streaming platform that takes Assamese and Northeast Indian stories to a global audience. I am a co-founder, and built its marketing technology stack and personalisation graph from the ground up.',
+    facts: ['100K+ downloads on Android', 'Also on iOS', 'Co-founder'],
+    link: { label: 'NK BigStar on Google Play', url: 'https://play.google.com/store/apps/details?id=com.nkbigstar.app' },
+    nodes: [
+      n('lib', 0, 1, 'Regional library', 'films and series'),
+      n('app', 1, 1, 'Streaming app', 'Android and iOS'),
+      n('graph', 2, 0, 'Personal graph', 'viewer profiles'),
+      n('loop', 2, 2, 'Conversion loop', 'registrations'),
+      n('mail', 3, 1, 'Email', 'follow up'),
+      n('ads', 3, 2, 'Meta ads', 'reactivation'),
+    ],
+    edges: [['lib', 'app'], ['app', 'graph'], ['app', 'loop'], ['loop', 'mail'], ['loop', 'ads']],
   },
   {
     id: 'chain',
@@ -166,7 +185,7 @@ export const career = [
   { when: '2024', role: 'Chief Marketing Officer', org: 'Bowled.io', note: 'Unified customer profiles for 500K monthly active users.' },
   { when: '2021 to 2024', role: 'Data Cloud Sales Specialist', org: 'Salesforce', note: 'Top 10 in APAC for AI and Data Cloud.' },
   { when: '2020 to 2021', role: 'Head of Sales, SEA', org: 'RTB House', note: 'Deep-learning performance marketing.' },
-  { when: '2019 to 2021', role: 'Co-founder', org: 'NK BigStar', note: 'Streaming app, 200,000+ installs in three months.' },
+  { when: 'Since 2019', role: 'Co-founder', org: 'NK BigStar', note: 'Regional streaming platform, 100K+ downloads on Android. Built its marketing tech stack and personalisation graph.' },
   { when: '2014 to 2019', role: 'Head of Advertising Cloud, SEA', org: 'Adobe', note: 'Machine-learning ad platform. Team of 12, clients from 3 to 42.' },
   { when: '2012 to 2014', role: 'Digital Marketing Specialist', org: 'MediaCom', note: 'Close to 15 brands.' },
   { when: '2009 to 2012', role: 'Earlier roles', org: 'Rakuten LinkShare, Aspire Systems', note: 'London and India.' },
