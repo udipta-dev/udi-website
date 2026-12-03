@@ -6,8 +6,8 @@ SAMPLES = int(ARGS[1]) if len(ARGS) > 1 else 192
 SIZE = int(ARGS[2]) if len(ARGS) > 2 else 2048
 ONLY = ARGS[3].split(",") if len(ARGS) > 3 else None  # re-bake just these atlases
 ATLASES = {"desk": SIZE, "shell": SIZE, "props": SIZE, "plant": SIZE // 2, "far": SIZE // 2}
-PARENT = {"reel_a": "mind", "reel_b": "mind", "web": "nexus"}
-PIVOTS = dict(REELS + [("web", tuple(NC))])
+PARENT = {"reel_a": "mind", "reel_b": "mind", "web": "nexus", "clap": "bigstar"}
+PIVOTS = dict(REELS + [("web", tuple(NC)), ("clap", CLAP_PIVOT)])
 WORK = os.path.join(ROOT, "blender", "tex", "bake")
 os.makedirs(WORK, exist_ok=True)
 

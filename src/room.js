@@ -6,13 +6,14 @@ import { createGlobe, facingRotation } from './globe.js'
 import { profile } from './content.js'
 
 const BASE = '/room/'
-const PARENT = { reel_a: 'mind', reel_b: 'mind', web: 'nexus', needle: 'jobs' }
+const PARENT = { reel_a: 'mind', reel_b: 'mind', web: 'nexus', needle: 'jobs', clap: 'bigstar' }
 const GLOWS = {
   glow_led: [1.0, 0.78, 0.5], glow_bulb: [1.0, 0.86, 0.62], glow_core: [1.0, 0.7, 0.3],
   glow_node: [1.0, 0.86, 0.6], glow_lens: [1.0, 0.92, 0.74], red: [0.5, 0.03, 0.02],
 }
 
 const v3 = (a) => new THREE.Vector3(...a)
+const clamp01 = (v) => Math.max(0, Math.min(1, v))
 const EXPOSURE = 1.42 // lifts the baked light to the warmth of the concept art
 
 function radialTexture() {
@@ -185,7 +186,7 @@ export async function buildRoom(scene, renderer, onProgress) {
     ctx.fillStyle = '#ffffff'
     ctx.font = `600 58px ${SANS}`
     ctx.fillText('I build AI products', w / 2, 258)
-    ctx.fillText('end to end.', w / 2, 322)
+    ctx.fillText('and distribute them.', w / 2, 322)
     ctx.fillStyle = '#ffc787'
     ctx.font = `500 23px ${MONO}`
     ctx.fillText('open projects →', w / 2, 368)
@@ -320,6 +321,9 @@ export async function buildRoom(scene, renderer, onProgress) {
       })
       each('needle', (o) => (o.rotation.z = 0.55 - Math.sin(t * 0.8) * 0.16 - h('jobs') * (1.25 + Math.sin(t * 9) * 0.08)))
       each('days', (o) => (o.position.y = o.userData.home.y + h('days') * 0.035))
+      // the clapperboard snaps shut, again and again, while you look at it
+      const snap = h('bigstar') * clamp01(Math.sin(t * 3.4) * 3)
+      each('clap', (o) => (o.rotation.z = -0.384 * snap))
       each('writing', (o) => (o.position.y = o.userData.home.y + h('writing') * 0.025))
       each('talks', (o) => (o.position.y = o.userData.home.y + h('talks') * 0.018))
 

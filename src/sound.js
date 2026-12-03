@@ -86,6 +86,10 @@ export function play(name) {
   }
   if (name === 'close') tone(520, 260, 0.18, 0.07, 'triangle')
   if (name === 'mind') for (let i = 0; i < 14; i++) tone(190, 90, 0.025, 0.1, 'square', i * 0.07)
+  if (name === 'clap') {
+    tone(2100, 180, 0.07, 0.16, 'square', 0.35)
+    tone(900, 90, 0.09, 0.14, 'sawtooth', 0.35)
+  }
   if (name === 'days') for (let i = 0; i < 5; i++) tone(2400, 500, 0.035, 0.05, 'sawtooth', i * 0.055)
   if (name === 'draw') for (let i = 0; i < 6; i++) tone(720 + i * 130, 740 + i * 130, 0.09, 0.035, 'sine', i * 0.19)
 }

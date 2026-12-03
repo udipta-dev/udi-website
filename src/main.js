@@ -13,6 +13,7 @@ import { spots, projects, travel } from './content.js'
 import { panelHTML, plainHTML, countryHTML, project } from './ui.js'
 import { facingRotation } from './globe.js'
 import { startSound, play, toggleSound } from './sound.js'
+import { createBrowser } from './browser.js'
 
 const $ = (s) => document.querySelector(s)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -24,7 +25,7 @@ const CLOSE_UP = 1.35 // seconds spent on the object before the camera lifts to 
 const ANGLES = {
   index: [0, 0.08, 1], btc: [-0.18, 0.1, 1], travel: [0.22, 0.2, 1], chain: [0.34, 0.34, 1],
   photos: [0.8, 0.16, 0.62, 1.75], career: [0.85, 0.16, 1], writing: [0.04, 1, 0.75], plain: [-0.25, 0.12, 1],
-  days: [0.08, 0.42, 1], jobs: [-0.06, 0.34, 1], mind: [0.34, 0.3, 1], nexus: [-0.34, 0.3, 1], talks: [-0.22, 0.34, 1],
+  bigstar: [-0.1, 0.36, 1], days: [0.08, 0.42, 1], jobs: [-0.06, 0.34, 1], mind: [0.34, 0.3, 1], nexus: [-0.34, 0.3, 1], talks: [-0.22, 0.34, 1],
 }
 
 const stage = $('#stage')
@@ -36,12 +37,13 @@ const label = (id) => (id === 'btc' ? 'Market tools' : spots.find((s) => s.id ==
 const spotFor = (id) => (id === 'rank' ? 'btc' : id)
 
 /* ---------- navigation ---------- */
-const NAV = [['index', 'Projects'], ['career', 'Career'], ['talks', 'Talks'], ['travel', 'Travel'], ['photos', 'Photos'], ['writing', 'Writing']]
+const NAV = [['index', 'Projects'], ['blueprints', 'Architecture'], ['career', 'Career'], ['talks', 'Talks'], ['travel', 'Travel'], ['photos', 'Photos'], ['writing', 'Writing']]
 $('#nav').innerHTML = NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')
-$('#rail').innerHTML = [...NAV, ['blueprints', 'Blueprints'], ...projects.map((p) => [p.id, p.title])]
+$('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
   .join('')
 plain.innerHTML = plainHTML()
+const browser = createBrowser($('#browser'))
 
 const go = (id) => {
   if (id) location.hash = id
@@ -52,7 +54,7 @@ const go = (id) => {
 }
 
 /* ---------- state ---------- */
-const state = { open: null, since: 0, hover: null, entered: false, enteredAt: 0, instant: reduced }
+const state = { open: null, since: 0, hover: null, entered: false, enteredAt: 0, instant: reduced, browsing: false }
 const look = { yaw: 0, pitch: 0, pan: 0, zoom: 1, pointer: { x: 0, y: 0 } }
 const screen = { w: 1, h: 1, sheet: false, panel: 0 }
 let renderer, scene, rig, room, target
@@ -110,6 +112,8 @@ function showSchematic(id, delay) {
 function aim() {
   const id = state.open
   if (!id) return rig.home(screen, look)
+  // the browser opens out of the middle screen, so stand square in front of it
+  if (state.browsing) return rig.object(screen, { x: 0, y: 0, w: screen.w, h: screen.h }, room.layout.hotspots.index, [0, 0.04, 1], 0.85)
   const key = spotFor(id)
   const spot = room.layout.hotspots[key]
   const closeUp = spot && (!schematic || clock() < schematic.from)
@@ -127,10 +131,28 @@ function route() {
   stage.inert = isPlain
   if (isPlain) {
     state.open = null
+    state.browsing = false
+    browser.hide()
     panel.classList.remove('open')
     document.body.classList.remove('viewing')
     return
   }
+  const screenPage = id === 'index' || id.startsWith('screen-')
+  state.browsing = screenPage
+  if (screenPage) {
+    const wasClosed = !state.open
+    state.open = 'index'
+    state.hover = null
+    hideSchematic()
+    panel.classList.remove('open')
+    panel.inert = true
+    document.body.classList.add('viewing')
+    browser.show(id.startsWith('screen-') ? id.slice(7) : null)
+    document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === '#index'))
+    if (wasClosed) play('open')
+    return
+  }
+  browser.hide()
   const html = panelHTML(id)
   const wasOpen = state.open
   state.open = html ? id : null
@@ -153,6 +175,7 @@ function route() {
   play('open')
   if (spotFor(id) === 'mind') play('mind')
   if (id === 'days') play('days')
+  if (id === 'bigstar') play('clap')
   if (project(id) || id === 'blueprints') {
     const shown = project(id) ? id : projects[0].id
     // Projects with an object get a close look at it first.
@@ -181,6 +204,35 @@ function setHover(id) {
   for (const h of hotspots) h.el.classList.toggle('lit', h.id === id)
 }
 
+/* ---------- objects that do something instead of opening a page ---------- */
+const TOUR = ['career', 'jobs', 'days', 'bigstar', 'mind', 'nexus', 'chain', 'btc', 'travel', 'talks', 'writing']
+let tour = null
+
+function stopTour() {
+  if (!tour) return
+  clearTimeout(tour.timer)
+  tour = null
+  $('#tour').hidden = true
+}
+
+function stepTour(i) {
+  if (i >= TOUR.length) {
+    stopTour()
+    return go('contact')
+  }
+  tour = { i, timer: setTimeout(() => stepTour(i + 1), 9000) }
+  $('#tour').hidden = false
+  $('#tour').textContent = `Tour ${i + 1} of ${TOUR.length} · stop`
+  location.replace(`#${TOUR[i]}`)
+}
+
+function activate(id) {
+  stopTour()
+  if (id === 'sound') return $('#sound').click()
+  if (id === 'tour') return stepTour(0)
+  go(id)
+}
+
 function buildHotspots() {
   hotspots = Object.entries(room.layout.hotspots).map(([id, spot]) => {
     const size = spot.size.map((v) => Math.max(v, 0.05))
@@ -192,7 +244,7 @@ function buildHotspots() {
     el.className = 'hot'
     el.setAttribute('aria-label', label(id))
     el.innerHTML = `<i></i><span>${label(id)}</span>`
-    el.addEventListener('click', () => go(id))
+    el.addEventListener('click', () => activate(id))
     el.addEventListener('pointerenter', () => setHover(id))
     el.addEventListener('pointerleave', () => setHover(null))
     el.addEventListener('focus', () => setHover(id))
@@ -279,7 +331,7 @@ const release = (e) => {
       if (hit) pickCountry(room.globe.countryAt(hit.uv))
     } else if (!state.open) {
       const id = hitSpot(e)
-      if (id) go(id)
+      if (id) activate(id)
     }
   }
   drag.on = false
@@ -294,7 +346,9 @@ stage.addEventListener(
   { passive: true },
 )
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && (state.open || location.hash === '#plain')) go('')
+  if (e.key !== 'Escape') return
+  stopTour()
+  if (state.open || location.hash === '#plain') go('')
 })
 addEventListener('hashchange', route)
 addEventListener('popstate', route)
@@ -302,7 +356,14 @@ addEventListener('resize', () => {
   measure()
   if (schematic) showSchematic(schematic.project.id, 0)
 })
-$('#close').addEventListener('click', () => go(''))
+$('#close').addEventListener('click', () => {
+  stopTour()
+  go('')
+})
+$('#tour').addEventListener('click', () => {
+  stopTour()
+  go('')
+})
 panelBody.addEventListener('click', (e) => {
   const c = e.target.closest('[data-country]')
   if (c) pickCountry(c.dataset.country)
@@ -369,7 +430,7 @@ async function start() {
     const k = state.instant || (drag.on && drag.moved) ? 1 : 1 - Math.exp(-dt * speed)
     rig.update(target, k, screen)
 
-    const drawing = schematic && now >= schematic.from
+    const drawing = Boolean(schematic && now >= schematic.from)
     room.update(reduced ? 0 : now - born, dt, { hover: state.hover, open: state.open && spotFor(state.open), schematic: drawing, calm: reduced })
     if (schematic) {
       schematic.mesh.visible = drawing

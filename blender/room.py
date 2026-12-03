@@ -615,6 +615,46 @@ for _ in range(120):
         leaf(p, random.uniform(0.08, 0.15), random.choice((leaf_a, leaf_a, leaf_b)))
 
 
+# ---------------------------------------------------------------- clapperboard: NK BigStar
+SBD = 2.37
+SBX = X(1214, SBD)
+HALF = 0.064
+CLAP_OPEN = math.radians(22)
+white = material("slate_white", (0.80, 0.77, 0.70), 0.55)
+z0 = DESK + 0.018
+z1 = z0 + 0.082
+box("slate_stand", SBX - 0.072, SBX + 0.072, SBD - 0.018, SBD + 0.030, DESK + 0.006, z0, black, group="bigstar", bevel=0.003)
+box("slate", SBX - HALF, SBX + HALF, SBD - 0.004, SBD + 0.006, z0, z1, satin, group="bigstar", bevel=0.0016)
+CLAP_PIVOT = (SBX - HALF + 0.004, SBD, z1 + 0.0165)
+
+
+def clap_bar(name, za, zb, group, lean=1):
+    parts = [box(name, SBX - HALF, SBX + HALF, SBD - 0.005, SBD + 0.007, za, zb, black, group=group, bevel=0.0012)]
+    for i in range(5):
+        x = SBX - HALF + 0.006 + i * 0.026
+        low, high = (x, x + 0.009) if lean > 0 else (x + 0.009, x)
+        y = SBD - 0.0056
+        parts.append(panel(name + "_stripe", [(low, y, za + 0.001), (low + 0.012, y, za + 0.001), (high + 0.012, y, zb - 0.001), (high, y, zb - 0.001)], white, "props", group))
+    return parts
+
+
+clap_bar("bar_low", z1, z1 + 0.0155, "bigstar", 1)
+for ob in clap_bar("bar_top", z1 + 0.017, z1 + 0.0325, "clap", -1):
+    swing = Matrix.Translation(CLAP_PIVOT) @ Matrix.Rotation(-CLAP_OPEN, 4, "Y") @ Matrix.Translation(-Vector(CLAP_PIVOT))
+    ob.data.transform(swing)
+cylinder("hinge", (CLAP_PIVOT[0], SBD - 0.009, CLAP_PIVOT[2]), (CLAP_PIVOT[0], SBD - 0.002, CLAP_PIVOT[2]), 0.0055, brass, group="bigstar")
+bm = bmesh.new()
+pts = []
+for i in range(10):
+    r = 0.0115 if i % 2 == 0 else 0.0048
+    a = math.pi / 2 + i * math.pi / 5
+    pts.append(bm.verts.new((SBX + r * math.cos(a), SBD - 0.0052, z0 + 0.064 + r * math.sin(a))))
+bm.faces.new(pts)
+from_bmesh("star", bm, gold, "props", "bigstar")
+text("bigstar_name", "NK BIGSTAR", 0.0172, Matrix.Translation((SBX, SBD - 0.0052, z0 + 0.039)) @ FACING, white, group="bigstar")
+text("bigstar_line", "STREAMING  ·  NORTHEAST INDIA", 0.0064, Matrix.Translation((SBX, SBD - 0.0052, z0 + 0.019)) @ FACING, gold, group="bigstar")
+box("slate_rule", SBX - 0.052, SBX + 0.052, SBD - 0.0052, SBD - 0.0044, z0 + 0.0265, z0 + 0.0278, white, group="bigstar", bevel=0)
+
 # ---------------------------------------------------------------- screens and backdrop (light only)
 def emitter(name, image, strength):
     m = bpy.data.materials.new(name)

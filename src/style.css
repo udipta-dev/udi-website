@@ -73,6 +73,11 @@ body.viewing:not(.sheet) #top { right: var(--panel); }
 .list a { display: grid; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; }
 .list a:hover { border-color: var(--warm); }
 .list span { font-size: 13px; color: #b9c3da; }
+.list em { font: normal 11px var(--mono); color: var(--warm); }
+#panel-body h3 { margin: 20px 0 10px; font-size: 18px; }
+#tour { position: absolute; z-index: 6; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+body.sheet #tour { bottom: auto; top: 62px; }
+#tour[hidden] { display: none; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 20px; font-size: 13px; }
 .pager a:last-child { text-align: right; }
 .timeline { list-style: none; padding: 0; margin: 20px 0 0; }
@@ -128,8 +133,12 @@ body.plain #stage { display: none; }
 .scroll { margin: 0 0 14px; }
 .schematic { display: block; width: 100%; height: auto; }
 .schematic.tall { display: none; max-width: 440px; margin: 0 auto; }
-.schematic rect { fill: #0e1830; stroke: #6fe4ff; stroke-width: 2.5; }
-.schematic polyline { fill: none; stroke: #6fe4ff; stroke-width: 3; }
+.schematic text.k { font: 500 17px var(--mono); }
+.schematic text.num { font: 700 20px var(--sans); fill: #08111f; }
+.schematic rect { fill: #0e1830; stroke-width: 2.5; }
+.schematic g.ai rect { fill: #3a2410; stroke-width: 4; }
+.schematic g.agent rect { fill: #2c1d47; stroke-width: 4; }
+.schematic polyline { fill: none; stroke-width: 3.5; }
 .schematic text { text-anchor: middle; font-family: var(--sans); fill: #f2fbff; font-weight: 600; }
 .schematic text.s { font-family: var(--mono); font-weight: 400; fill: #8fdcf2; }
 @media (max-width: 640px) {
