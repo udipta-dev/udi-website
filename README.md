@@ -5,7 +5,8 @@ An explorable room: a rendered studio brought to life in the browser, with a pla
 ```bash
 npm install
 npm run dev     # http://localhost:5178
-npm run build   # static site in dist/
+npm run build   # the site plus real HTML pages, sitemap and robots, in dist/
+npm run ship    # build and deploy to udipta.com
 ```
 
 | File | What it holds |
@@ -25,4 +26,7 @@ B=/Applications/Blender.app/Contents/MacOS/Blender
 $B -b --factory-startup --python blender/textures.py
 $B -b --factory-startup --python blender/room.py -- preview preview.png 64
 $B -b --factory-startup --python blender/room.py -- bake 192 2048
+npm run optimize   # compress the bake for the web
 ```
+
+Search and AI engines: see `SEARCH-CHECKLIST.md`.
