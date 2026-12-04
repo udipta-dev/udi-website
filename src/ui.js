@@ -23,7 +23,7 @@ export const actions = (p, onScreen = false) => {
 
 export const timeline = (list) =>
   `<ol class="timeline">${list
-    .map((c) => `<li><time>${c.when}</time><strong>${c.role}</strong><em>${c.org}</em>${c.note ? `<p>${c.note}</p>` : ''}</li>`)
+    .map((c) => `<li><time>${c.when}</time><strong>${c.role}</strong><em>${c.org}</em>${c.ai ? `<span class="ai">${c.ai}</span>` : ''}${c.note ? `<p>${c.note}</p>` : ''}</li>`)
     .join('')}</ol>`
 
 export const talkDetail = (t) => (t.url ? `<a href="${t.url}" target="_blank" rel="noopener">${t.title} ↗</a>` : t.title || '')

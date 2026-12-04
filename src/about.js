@@ -55,7 +55,7 @@ export function aboutHTML() {
 
     <h3>The long way here</h3>
     <ol class="ab-road">${career
-      .map((c) => `<li><time>${c.when}</time><strong>${c.org}</strong><span>${c.role}</span></li>`)
+      .map((c) => `<li><time>${c.when}</time><strong>${c.org}</strong><span>${c.role}</span>${c.ai ? `<span class="ai">${c.ai}</span>` : ''}</li>`)
       .join('')}</ol>
 
     <div class="ab-two">

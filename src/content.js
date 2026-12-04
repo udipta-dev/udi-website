@@ -247,14 +247,15 @@ export const education = [
   { when: '2007', role: 'Bachelor of Computer Science', org: 'University of Madras, India' },
 ]
 
+// `ai` is the one line on the AI behind that chapter
 export const career = [
-  { when: '2025 to now', role: 'Expert Solution Consultant', org: 'Adobe', note: 'Experience Platform, agentic AI with CX Enterprise Coworker, and generative AI with Firefly. Joined as Senior Specialist, Firefly Enterprise.' },
-  { when: '2024 to 2025', role: 'Chief Marketing Officer', org: 'Thravos.io', note: 'Generative AI workflows, 86,000+ community members.' },
+  { when: '2025 to now', role: 'Expert Solution Consultant', org: 'Adobe', ai: 'Agentic AI · Firefly gen AI', note: 'Experience Platform and CX Enterprise Coworker. Joined as Senior Specialist, Firefly Enterprise.' },
+  { when: '2024 to 2025', role: 'Chief Marketing Officer', org: 'Thravos.io', ai: 'Generative AI workflows', note: '86,000+ community members.' },
   { when: '2024', role: 'Chief Marketing Officer', org: 'Bowled.io', note: 'Unified customer profiles for 500K monthly active users.' },
-  { when: '2021 to 2024', role: 'Data Cloud Sales Specialist', org: 'Salesforce', note: 'Top 10 in APAC for AI and Data Cloud.' },
-  { when: '2020 to 2021', role: 'Head of Sales, SEA', org: 'RTB House', note: 'Deep-learning performance marketing.' },
+  { when: '2021 to 2024', role: 'Data Cloud Sales Specialist', org: 'Salesforce', ai: 'Einstein AI', note: 'Top 10 in APAC for AI and Data Cloud.' },
+  { when: '2020 to 2021', role: 'Head of Sales, SEA', org: 'RTB House', ai: 'Deep-learning bidding', note: 'Performance marketing.' },
   { when: 'Since 2019', role: 'Co-founder', org: 'NK BigStar', note: 'Regional streaming platform, 100K+ downloads on Android. Built its marketing tech stack and personalisation graph.' },
-  { when: '2014 to 2019', role: 'Head of Advertising Cloud, SEA', org: 'Adobe', note: 'Machine-learning ad platform. Team of 12, clients from 3 to 42.' },
+  { when: '2014 to 2019', role: 'Head of Advertising Cloud, SEA', org: 'Adobe', ai: 'ML: Efficient Frontier bidding', note: 'Headed product growth for Adobe Media Optimizer, which became Advertising Cloud. Team of 12, clients from 3 to 42.' },
   { when: '2012 to 2014', role: 'Digital Marketing Specialist', org: 'MediaCom', note: 'Close to 15 brands.' },
   { when: '2009 to 2012', role: 'Earlier roles', org: 'Rakuten LinkShare, Aspire Systems', note: 'London and India.' },
 ]

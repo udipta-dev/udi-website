@@ -121,7 +121,7 @@ export async function buildRoom(scene, renderer, onProgress) {
   }
   if (layout.posters?.career) {
     // one entry per chapter, newest first
-    const chapters = [['2025 TO NOW', 'Adobe', 'Agentic AI, Firefly'], ['2024', 'CMO', 'Thravos, Bowled'], ['2021', 'Salesforce', 'Data and AI'], ['2020', 'RTB House', 'Deep learning ads'], ['2019', 'NK BigStar', 'Co-founder'], ['2014', 'Adobe', 'ML ad platform'], ['2009', 'The start', 'India, London']]
+    const chapters = [['2025 TO NOW', 'Adobe', 'Agentic AI, Firefly'], ['2024', 'CMO', 'Gen AI workflows'], ['2021', 'Salesforce', 'Einstein AI'], ['2020', 'RTB House', 'Deep learning bidding'], ['2019', 'NK BigStar', 'Co-founder'], ['2014', 'Adobe', 'Machine learning ads'], ['2009', 'The start', 'India, London']]
     poster(layout.posters.career, 500, 1070, 'career', (ctx, w, h) => {
       display(ctx, w, h, 'Career')
       ctx.strokeStyle = 'rgba(124,200,255,0.5)'

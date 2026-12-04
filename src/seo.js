@@ -79,6 +79,7 @@ export const faq = [
   ['What has Udipta Basumatari built?', `Key work: ${names(projects.filter((p) => p.key))}. Also: ${names(projects.filter((p) => !p.key && p.id !== 'chain'))}.`],
   ['What does Udipta Basumatari do with AI?', 'Builds products with AI inside them, directs teams of AI coding agents to ship them, and helps enterprises adopt AI products through Adobe.'],
   ['Where has Udipta Basumatari spoken?', talks.map((t) => `${t.event}${t.year ? ` (${t.year})` : ''}`).join('; ') + '.'],
+  ['Which AI systems has Udipta Basumatari worked with?', career.filter((c) => c.ai).map((c) => `${c.org} (${c.when}): ${c.ai}`).join('. ') + '.'],
   ['Which countries has Udipta Basumatari visited?', `${travel.total} countries travelled, and resident of ${travel.resident}. Travelled: ${travel.visited.filter((v) => !v.pinOnly).map((v) => v.name).sort().join(', ')}.`],
   ['How can I get in touch?', 'Through LinkedIn at linkedin.com/in/udiptab. Photographs are on Instagram as @thelandloper_.'],
 ]
@@ -214,7 +215,7 @@ export const llms = () => `# ${profile.name}
 ${projects.map((p) => `- [${p.title}](${SITE}${path(p)}): ${p.tag}. ${p.stack.join('; ')}.`).join('\n')}
 
 ## Career
-${career.map((c) => `- ${c.when}: ${c.role}, ${c.org}`).join('\n')}
+${career.map((c) => `- ${c.when}: ${c.role}, ${c.org}${c.ai ? ` (${c.ai})` : ''}`).join('\n')}
 
 ## Facts
 - Based in ${profile.place}

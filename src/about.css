@@ -47,7 +47,10 @@
 
 /* the career page */
 .wk-title { margin: 0 0 10px; font-size: clamp(26px, 5cqw, 42px); }
-.wk-intro { max-width: 70ch; margin-bottom: 18px; }
+.wk-intro { max-width: 70ch; }
+.wk-arc { margin: 0 0 18px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(190, 228, 255, 0.4); background: rgba(96, 170, 255, 0.12); font-size: 14.5px; line-height: 1.5; }
+.timeline .ai, .about .ab-road .ai { display: block; margin: 3px 0; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: #bfe6ff; }
+.timeline .ai::before, .about .ab-road .ai::before { content: '◆ '; font-size: 9px; }
 
 @container (max-width: 640px) {
   .ab-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 22px 18px; gap: 18px; }
