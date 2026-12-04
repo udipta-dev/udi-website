@@ -79,7 +79,7 @@ export const faq = [
   ['What has Udipta Basumatari built?', `Key work: ${names(projects.filter((p) => p.key))}. Also: ${names(projects.filter((p) => !p.key && p.id !== 'chain'))}.`],
   ['What does Udipta Basumatari do with AI?', 'Builds products with AI inside them, directs teams of AI coding agents to ship them, and helps enterprises adopt AI products through Adobe.'],
   ['Where has Udipta Basumatari spoken?', talks.map((t) => `${t.event}${t.year ? ` (${t.year})` : ''}`).join('; ') + '.'],
-  ['Which countries has Udipta Basumatari visited?', `${travel.total} countries, plus ${travel.also}: ${travel.visited.filter((v) => !['Hong Kong', 'Macau'].includes(v.name)).map((v) => v.name).sort().join(', ')}.`],
+  ['Which countries has Udipta Basumatari visited?', `${travel.total} countries travelled, and resident of ${travel.resident}. Travelled: ${travel.visited.filter((v) => !v.pinOnly).map((v) => v.name).sort().join(', ')}.`],
   ['How can I get in touch?', 'Through LinkedIn at linkedin.com/in/udiptab. Photographs are on Instagram as @thelandloper_.'],
 ]
 const faqHTML = `<section><h2>Questions and answers</h2>${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}</section>`
@@ -165,8 +165,8 @@ export function staticPage(page, css) {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>${attr(page.title)}</title>
     <meta name="theme-color" content="#0a0c14" />
-    <link rel="icon" href="/favicon.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.png?v=2" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <link rel="stylesheet" href="${css}" />${head(page)}
   </head>
   <body class="plain">
@@ -218,7 +218,7 @@ ${career.map((c) => `- ${c.when}: ${c.role}, ${c.org}`).join('\n')}
 
 ## Facts
 - Based in ${profile.place}
-- ${travel.total} countries travelled
+- ${travel.total} countries travelled, resident of ${travel.resident}
 - Contact: ${profile.links[0].url}
 `
 

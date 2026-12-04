@@ -293,10 +293,10 @@ export const talks = [
 ]
 
 // The owner's own list (4 Dec 2026). `map` is the name in the map data where it differs;
-// `dot` marks places too small to see as a shape. Hong Kong and Macau are listed beside the 66.
+// `dot` marks places too small to see as a shape. `pinOnly` places are on the globe but not in the list of 66.
 export const travel = {
   total: 66,
-  also: 'Hong Kong and Macau',
+  resident: 6, // how many they have lived in; the owner does not want them named
   visited: [
     { name: 'Singapore', region: 'Asia', lat: 1.35, lon: 103.82, dot: true, note: 'Home' },
     { name: 'Malaysia', region: 'Asia', lat: 3.9, lon: 102.2 },
@@ -309,8 +309,8 @@ export const travel = {
     { name: 'Myanmar', region: 'Asia', lat: 21.2, lon: 96.2 },
     { name: 'Philippines', region: 'Asia', lat: 12.2, lon: 122.8, note: 'Spoke in Cebu, 2026' },
     { name: 'Taiwan', region: 'Asia', lat: 23.8, lon: 121.0 },
-    { name: 'Hong Kong', region: 'Asia', lat: 22.32, lon: 114.17, dot: true },
-    { name: 'Macau', region: 'Asia', lat: 22.17, lon: 113.55, map: 'Macao', dot: true },
+    { name: 'Hong Kong', region: 'Asia', lat: 22.32, lon: 114.17, dot: true, pinOnly: true },
+    { name: 'Macau', region: 'Asia', lat: 22.17, lon: 113.55, map: 'Macao', dot: true, pinOnly: true },
     { name: 'China', region: 'Asia', lat: 34.5, lon: 104.0 },
     { name: 'South Korea', region: 'Asia', lat: 36.4, lon: 127.9 },
     { name: 'Japan', region: 'Asia', lat: 36.4, lon: 138.4 },

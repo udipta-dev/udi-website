@@ -31,8 +31,7 @@ await io.write(`${out}/room.glb`, doc)
 copyFileSync(`${src}/layout.json`, `${out}/layout.json`)
 
 // icons and portrait-derived marks
-await sharp('public/me.jpg').extract({ left: 190, top: 40, width: 420, height: 420 }).resize(64).png().toFile('public/favicon.png')
-await sharp('public/me.jpg').extract({ left: 190, top: 40, width: 420, height: 420 }).resize(180).png().toFile('public/apple-touch-icon.png')
+await import('./icons.mjs')
 
 const kb = (f) => Math.round(statSync(f).size / 1024)
 const total = (dir, list) => list.reduce((s, f) => s + kb(`${dir}/${f}`), 0)

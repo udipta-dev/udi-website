@@ -63,7 +63,7 @@ export function aboutHTML() {
         .map((t) => `<li><strong>${t.event}</strong><span>${[t.year, talkDetail(t)].filter(Boolean).join(' · ')}</span></li>`)
         .join('')}</ul></section>
       <section><h3>Studied</h3><ul class="ab-list">${education.map((e) => `<li><strong>${e.role}</strong><span>${e.org} · ${e.when}</span></li>`).join('')}</ul>
-        <h3>Off the clock</h3><p>${travel.total} countries and a camera that comes along. <a href="#travel">Spin the globe →</a></p></section>
+        <h3>Off the clock</h3><p>${travel.total} countries travelled, resident of ${travel.resident}, and a camera that comes along. <a href="#travel">Spin the globe →</a></p></section>
     </div>
   </article>`
 }

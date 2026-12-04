@@ -307,7 +307,7 @@ export async function buildRoom(scene, renderer, onProgress) {
   const globe = createGlobe(layout.globe.r)
   globe.group.position.copy(v3(layout.globe.center))
   scene.add(globe.group)
-  const spin = { x: 0.28, y: facingRotation(98), idle: true }
+  const spin = { x: 0.28, y: facingRotation(98), idle: true, rest: 0 }
 
   const clearGlass = (color, opacity) =>
     new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity, roughness: 0.04, metalness: 0.25, clearcoat: 1, depthWrite: false })
@@ -472,6 +472,15 @@ export async function buildRoom(scene, renderer, onProgress) {
       for (const b of boats) b.light.position.x = ((((t * b.speed) / 14 + b.offset) % 1) + 1) % 1 * 30 - 15
 
       if (spin.idle && open !== 'travel' && !calm) spin.y += dt * (0.06 + h('travel') * 1.2)
+      // up close it keeps turning, gently, unless someone has just chosen a place or dragged it
+      if (open === 'travel' && !calm) {
+        if (spin.rest > 0) spin.rest -= dt
+        else {
+          spin.to = null
+          spin.y += dt * 0.14
+          spin.x += (0.3 - spin.x) * Math.min(1, dt * 0.7)
+        }
+      }
       if (spin.to) {
         // turn the short way round to the chosen place
         const k = calm ? 1 : Math.min(1, dt * 7)

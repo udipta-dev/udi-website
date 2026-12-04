@@ -236,10 +236,14 @@ function route() {
   hideViewer()
   document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === `#${id}`))
   hideSchematic()
-  if (id === 'travel') room.globe.detail()
+  if (id === 'travel') {
+    room.globe.detail()
+    room.spin.rest = 0
+  }
   if (!state.open) {
     if (wasOpen) play('close')
     room.spin.idle = true
+    room.spin.to = null
     return
   }
   panelBody.innerHTML = html
@@ -269,6 +273,7 @@ function pickCountry(name) {
 
 function turnTo(v) {
   room.spin.idle = false
+  room.spin.rest = 4.5
   room.spin.to = { x: THREE.MathUtils.degToRad(v.lat) * 0.8, y: facingRotation(v.lon) }
 }
 
@@ -312,9 +317,9 @@ function stopPing(note = '') {
 function startPing() {
   const path = route66()
   const hop = (i) => {
-    if (i >= path.length) return stopPing(`${travel.total} countries, and ${travel.also}`)
+    if (i >= path.length) return stopPing(`${travel.total} countries travelled`)
     pickCountry(path[i].key)
-    $('#ping-now').textContent = `${path[i].name} · ${i + 1} of ${path.length}`
+    $('#ping-now').textContent = path[i].name
     play('hover')
     pinging = setTimeout(() => hop(i + 1), 620)
   }
@@ -443,6 +448,7 @@ addEventListener('pointermove', (e) => {
   if (state.open === 'travel') {
     room.spin.idle = false
     room.spin.to = null
+    room.spin.rest = 3
     stopPing()
     room.spin.y = drag.spinY + dx * 0.007
     room.spin.x = clamp(drag.spinX + dy * 0.005, -1.1, 1.1)
