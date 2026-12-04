@@ -258,6 +258,31 @@ export const career = [
   { when: '2009 to 2012', role: 'Earlier roles', org: 'Rakuten LinkShare, Aspire Systems', note: 'London and India.' },
 ]
 
+// The distribution side. Flow runs left to right: 4 columns x 3 rows, like the project diagrams.
+export const work = {
+  title: 'At work',
+  tag: 'At work · Adobe, Singapore',
+  line: 'At work, I distribute AI. On my own, I build it.',
+  intro: 'At Adobe I am the technical expert in enterprise sales: discovery, solution design, demos and proofs of concept, then the road to activation, across Experience Platform and GenStudio. Before that, Salesforce, RTB House and Adobe Advertising Cloud.',
+  heading: 'How I take AI into an enterprise',
+  proof: [
+    ['3 → 42', 'clients, leading Adobe Advertising Cloud in Southeast Asia'],
+    ['90%+', 'of proofs of concept won by that business'],
+    ['Top 10', 'in APAC for AI and Data Cloud at Salesforce'],
+  ],
+  nodes: [
+    n('find', 0, 0, 'ui', 'Discovery', 'goals and data', 'Technical discovery with enterprise teams: data flows, marketing stack, measurement and goals.'),
+    n('prove', 0, 2, 'ui', 'Demos, PoCs', 'prove it first', 'Working demos and proofs of concept, and enablement for customer and internal teams.'),
+    n('design', 1, 1, 'code', 'Architecture', 'platform fit', 'The solution designed across Adobe Experience Platform.'),
+    n('data', 2, 0, 'data', 'Data, identity', 'unified profiles', 'Schemas, datasets and identity resolution, so every customer is one profile.'),
+    n('firefly', 2, 2, 'ai', 'Firefly APIs', 'creative at scale', 'API-based creative automation with Firefly Services for the content supply chain.'),
+    n('journey', 3, 0, 'code', 'Journeys', 'who and when', 'Audience segmentation and journeys built in Journey Optimizer.'),
+    n('studio', 3, 2, 'ai', 'GenStudio', 'gen-AI content', 'Generative AI content production in GenStudio, connected to campaigns.'),
+    n('live', 3, 1, 'ui', 'Activation', 'live, measured', 'Campaigns go live, tracking and measurement get fixed, and field feedback goes to product teams.'),
+  ],
+  edges: [['find', 'design'], ['prove', 'design'], ['design', 'data'], ['design', 'firefly'], ['data', 'journey'], ['firefly', 'studio'], ['journey', 'live'], ['studio', 'live']],
+}
+
 export const talks = [
   { event: 'Future of Agencies Summit, Cebu', year: '2026', title: 'Deploying AI agents to scale operations', url: 'https://cebusummit.com/' },
   { event: 'B2B Marketing Leaders Forum, Singapore', year: '2026', title: 'Moderator: Analytics, Insights, Attribution and AI', url: 'https://b2bmarketingleaders.com.au/singapore/program-2/' },
@@ -294,7 +319,7 @@ export const spots = [
   { id: 'travel', label: '66 countries', object: 'Globe' },
   { id: 'photos', label: 'Photography', object: 'Camera' },
   { id: 'talks', label: 'Talks', object: 'Microphone' },
-  { id: 'career', label: 'Career', object: 'Framed timeline' },
+  { id: 'career', label: 'At work', object: 'Framed timeline' },
   { id: 'about', label: 'About me', object: 'My portrait' },
   { id: 'contact', label: 'Say hello', object: 'The drink' },
   { id: 'sound', label: 'Rain on or off', object: 'Speaker puck' },

@@ -41,7 +41,7 @@ export function createGlobe(radius) {
       const name = c.properties.name
       ctx.beginPath()
       path(c)
-      ctx.fillStyle = name === selected ? '#35c8ff' : visited.has(name) ? '#e4f3ff' : '#2d4a7d'
+      ctx.fillStyle = name === selected ? '#35c8ff' : visited.has(name) ? '#d9c9a3' : '#2d4a7d'
       ctx.fill()
       ctx.strokeStyle = 'rgba(130,196,255,0.6)'
       ctx.lineWidth = 1.2
@@ -54,11 +54,11 @@ export function createGlobe(radius) {
   const group = new THREE.Group()
   const ball = mesh(
     new THREE.SphereGeometry(radius, 64, 48),
-    new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.38, metalness: 0.15 }),
+    new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.46, roughness: 0.38, metalness: 0.15 }),
     0, 0, 0, group,
   )
   for (const v of travel.visited) {
-    const pin = mesh(new THREE.SphereGeometry(radius * 0.022, 10, 10), glow('#9fe2ff', 1.8), 0, 0, 0, group)
+    const pin = mesh(new THREE.SphereGeometry(radius * 0.022, 10, 10), glow('#f3e6c4', 1.5), 0, 0, 0, group)
     pin.position.copy(latLonToVec(v.lat, v.lon, radius * 1.015))
   }
 

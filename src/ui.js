@@ -2,6 +2,7 @@
 import { profile, projects, career, education, talks, travel, extras } from './content.js'
 import { schematicSVG, stepsHTML, legendHTML, aiSummary } from './schematic.js'
 import { aboutHTML } from './about.js'
+import { workHTML } from './work.js'
 
 export const project = (id) => projects.find((p) => p.id === id)
 
@@ -19,7 +20,7 @@ export const actions = (p, onScreen = false) => {
   return live || screen ? `<div class="actions">${live}${screen}</div>` : ''
 }
 
-const timeline = (list) =>
+export const timeline = (list) =>
   `<ol class="timeline">${list
     .map((c) => `<li><time>${c.when}</time><strong>${c.role}</strong><em>${c.org}</em>${c.note ? `<p>${c.note}</p>` : ''}</li>`)
     .join('')}</ol>`
@@ -56,8 +57,7 @@ export function panelHTML(id) {
     travel: () => `<p class="kicker">The globe</p><h2>${travel.total} countries</h2><p>Drag to spin it. Tap a lit country.</p>${countryList()}`,
     photos: () => `<p class="kicker">The camera shelf</p><h2>Photography</h2>${photoGrid()}`,
     talks: () => `<p class="kicker">On stage</p><h2>Talks</h2>${talkList()}`,
-    career: () => `<p class="kicker">On the wall</p><h2>The long way here</h2><p>${profile.intro}</p>${timeline(career)}<h3>Education</h3>${timeline(education)}`,
-    study: () => `<p class="kicker">The small frame</p><h2>Education</h2>${timeline(education)}<p><a href="#career">See the whole career →</a></p>`,
+    study: () => `<p class="kicker">The small frame</p><h2>Education</h2>${timeline(education)}<p><a href="#work">See the whole career →</a></p>`,
     contact: () => `<p class="kicker">Pull up a chair</p><h2>Say hello</h2>${hello()}`,
   }
   return views[id]?.() ?? ''
@@ -73,6 +73,7 @@ export function plainHTML() {
   <header class="plain-head"><a href="#plain" class="brand">${profile.name}</a><a class="cta ghost" href="#">Back to the room</a></header>
   <main>
     <section class="hero">${aboutHTML()}</section>
+    <section>${workHTML({ road: false })}</section>
     <section><h2>Projects</h2>${projects
       .map((p) => `<article>${p.icon ? `<img class="mark" src="${p.icon}" alt="">` : ''}<p class="kicker">${p.tag}</p><h3>${p.title}</h3><p>${p.blurb}</p>${proof(p)}${stack(p)}${p.shot ? `<img class="shot" src="${p.shot}" alt="${p.title}" loading="lazy">` : ''}${legendHTML()}<div class="scroll">${schematicSVG(p)}</div>${stepsHTML(p)}<p class="built">${p.built}</p>${actions(p, true)}</article>`)
       .join('')}</section>

@@ -38,7 +38,7 @@ const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Browse p
 const spotFor = (id) => (id === 'rank' ? 'btc' : id)
 
 /* ---------- navigation ---------- */
-const NAV = [['about', 'About'], ['index', 'Projects'], ['career', 'Career'], ['talks', 'Talks'], ['travel', 'Travel'], ['photos', 'Photos']]
+const NAV = [['about', 'About'], ['work', 'Work'], ['index', 'Projects'], ['talks', 'Talks'], ['travel', 'Travel'], ['photos', 'Photos']]
 $('#nav').innerHTML = NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')
 $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
@@ -163,7 +163,7 @@ function navigate() {
 function route() {
   routed = location.hash
   const asked = decodeURIComponent(location.hash.slice(1))
-  const id = asked === 'blueprints' ? 'index' : asked
+  const id = asked === 'blueprints' ? 'index' : asked === 'career' ? 'work' : asked
   const isPlain = id === 'plain' || !room
   document.body.classList.toggle('plain', isPlain)
   plain.hidden = !isPlain
@@ -176,7 +176,8 @@ function route() {
     document.body.classList.remove('viewing')
     return
   }
-  const screenPage = id === 'index' || id === 'about' || id.startsWith('screen-')
+  const own = id === 'about' || id === 'work' // pages with their own tab on the middle screen
+  const screenPage = id === 'index' || own || id.startsWith('screen-')
   state.browsing = screenPage
   if (screenPage) {
     const wasClosed = !state.open
@@ -187,8 +188,8 @@ function route() {
     panel.inert = true
     document.body.classList.add('viewing')
     document.body.classList.remove('diagram')
-    browser.show(id === 'about' ? 'about' : id.startsWith('screen-') ? id.slice(7) : null)
-    document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === (id === 'about' ? '#about' : '#index')))
+    browser.show(own ? id : id.startsWith('screen-') ? id.slice(7) : null)
+    document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === (own ? `#${id}` : '#index')))
     if (wasClosed) play('open')
     return
   }
@@ -248,7 +249,7 @@ function setHover(id) {
 }
 
 /* ---------- objects that do something instead of opening a page ---------- */
-const TOUR = ['career', 'bigstar', 'jobs', 'days', 'mind', 'nexus', 'chain', 'btc', 'travel', 'talks']
+const TOUR = ['work', 'bigstar', 'jobs', 'days', 'mind', 'nexus', 'chain', 'btc', 'travel', 'talks']
 let tour = null
 
 function stopTour() {
@@ -272,6 +273,7 @@ function stepTour(i) {
 function activate(id) {
   stopTour()
   if (id === 'keys') return go('index')
+  if (id === 'career') return go('work') // the frame on the wall
   if (id === 'mindbook') return go('mind')
   if (id === 'sound') return $('#sound').click()
   if (id === 'tour') return stepTour(0)
@@ -416,6 +418,9 @@ $('#grip').addEventListener('click', () => {
 $('#close').addEventListener('click', () => {
   stopTour()
   go('')
+})
+$('#browser').addEventListener('click', (e) => {
+  if (e.target.closest('.b-close')) stopTour()
 })
 $('#tour').addEventListener('click', () => {
   stopTour()

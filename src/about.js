@@ -47,6 +47,7 @@ export function aboutHTML() {
     <div class="ab-sides">${sides
       .map((s) => `<section class="${s.verb.toLowerCase()}"><h3>${s.verb}</h3><p>${s.line}</p><ul>${s.items.map((i) => `<li>${i}</li>`).join('')}</ul></section>`)
       .join('')}</div>
+    <p class="links"><a class="cta" href="#work">At work: how I distribute AI →</a></p>
 
     <h3>Key work</h3>
     <div class="ab-key">${projects.filter((p) => p.key).map((p) => `<a href="#screen-${p.id}"><img src="${p.icon}" alt=""><strong>${p.title}</strong><span>${p.proof[0][0]} ${p.proof[0][1]}</span></a>`).join('')}</div>

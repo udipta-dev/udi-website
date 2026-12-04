@@ -45,7 +45,18 @@
 .ab-list span { font-size: 12px; color: #b9c3da; }
 .ab-list a { color: var(--warm); }
 
+/* the day job */
+.wk-title { margin: 0 0 10px; font-size: clamp(26px, 5cqw, 42px); max-width: 20ch; }
+.wk-intro { max-width: 70ch; }
+.ab-stats.three { grid-template-columns: repeat(3, 1fr); }
+.ab-stats.three b { display: block; font-size: clamp(30px, 5.4cqw, 46px); white-space: nowrap; }
+.work-card { display: block; margin: 12px 0 6px; padding: 4px 14px 14px; border-radius: 16px; border: 1px solid rgba(238, 242, 255, 0.4); background: linear-gradient(170deg, #1a2444, #10172b); text-decoration: none; transition: transform 0.18s, border-color 0.18s; }
+.work-card:hover { transform: translateY(-3px); border-color: var(--warm); }
+.work-card .ab-stats { margin: 10px 0 12px; }
+
 @container (max-width: 640px) {
+  .ab-stats.three { grid-template-columns: 1fr; gap: 8px; }
+  .work-card .ab-stats li { padding: 10px 14px; }
   .ab-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 22px 18px; gap: 18px; }
   .ab-photo { width: min(200px, 62cqw); }
   .ab-hero .links { justify-content: center; }
