@@ -69,7 +69,7 @@ export function createEggs(stage, { play, openPhoto }) {
     const lucky = Math.floor(Math.random() * 5)
     const [id, name] = pick(HEROES)
     const el = make(`<div class="egg-fan" role="dialog" aria-label="A card from 18 Days"><div class="fan">${[0, 1, 2, 3, 4]
-      .map((i) => `<div class="egg-card${i === lucky ? ' lucky' : ''}" style="--i:${i - 2}"><div class="face back"></div>${i === lucky ? `<div class="face front"><img src="/eggs/${id}.webp" alt="${name}"><b>${name}</b></div>` : ''}</div>`)
+      .map((i) => `<div class="egg-card${i === lucky ? ' lucky' : ''}" style="--i:${i - 2}"><div class="egg-face back"></div>${i === lucky ? `<div class="egg-face front"><img src="/eggs/${id}.webp" alt="${name}"><b>${name}</b></div>` : ''}</div>`)
       .join('')}</div><p><strong>${name}</strong> answers your call.</p><p class="links"><a class="cta" href="https://play18days.com" target="_blank" rel="noopener">Play 18 Days ↗</a><button class="cta ghost">Close</button></p></div>`)
     el.addEventListener('click', (e) => {
       if (e.target === el || e.target.closest('button')) el.remove()
