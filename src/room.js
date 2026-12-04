@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { canvasTexture, rng, SANS, MONO } from './util.js'
 import { createGlobe, facingRotation } from './globe.js'
+import { createCity } from './city.js'
 import { profile } from './content.js'
 
 const BASE = '/room/web/'
@@ -29,25 +30,6 @@ function radialTexture() {
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 128, 128)
   })
-}
-
-const skyShader = {
-  vertex: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragment: /* glsl */ `
-    uniform sampler2D map; uniform float time, level; varying vec2 vUv;
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
-    void main() {
-      vec2 uv = vUv;
-      float water = smoothstep(0.386, 0.366, uv.y);
-      uv.x += water * (sin(uv.y * 1500.0 + time * 2.0) + sin(uv.y * 610.0 - time * 1.4 + uv.x * 80.0)) * 0.00032;
-      vec3 col = texture2D(map, uv).rgb;
-      // a scattering of tower windows switches on and off
-      vec2 cell = floor(uv * vec2(1400.0, 430.0));
-      float lit = smoothstep(0.42, 0.75, dot(col, vec3(0.62, 0.34, 0.04))) * smoothstep(0.43, 0.46, uv.y) * step(0.84, hash(cell));
-      col *= 1.0 + lit * sin(time * (0.4 + hash(cell + 7.0) * 1.4) + hash(cell + 3.0) * 6.28) * 0.24;
-      gl_FragColor = vec4(col * pow(level, 2.2), 1.0);
-      #include <colorspace_fragment>
-    }`,
 }
 
 export async function buildRoom(scene, renderer, onProgress) {
@@ -99,6 +81,13 @@ export async function buildRoom(scene, renderer, onProgress) {
     parts[group === 'static' ? o.name : group].push(o)
   })
   scene.add(gltf.scene)
+  // the gauge pointer rides the coloured arc only, so it never strikes through the words on the dial
+  for (const o of parts.needle ?? []) {
+    o.geometry.computeBoundingBox()
+    const { min, max } = o.geometry.boundingBox
+    const inner = 0.045
+    o.geometry = o.geometry.clone().translate(0, -min.y, 0).scale(1, (max.y - inner) / (max.y - min.y), 1).translate(0, inner, 0)
+  }
   const each = (name, fn) => parts[name]?.forEach(fn)
 
   /* ---------- the career wall ---------- */
@@ -173,15 +162,6 @@ export async function buildRoom(scene, renderer, onProgress) {
   }
 
   /* ---------- the view ---------- */
-  const skyUniforms = { map: { value: sky }, time: { value: 0 }, level: { value: 1.04 } }
-  const back = layout.backdrop
-  const backdrop = new THREE.Mesh(
-    new THREE.PlaneGeometry(back.w, back.h),
-    new THREE.ShaderMaterial({ uniforms: skyUniforms, vertexShader: skyShader.vertex, fragmentShader: skyShader.fragment }),
-  )
-  backdrop.position.copy(v3(back.center))
-  scene.add(backdrop)
-
   const dot = radialTexture()
   const sprite = (position, color, size, opacity = 1, parent = scene) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
@@ -191,18 +171,7 @@ export async function buildRoom(scene, renderer, onProgress) {
     return s
   }
 
-  // The Flyer turns, and a few boats cross the bay.
-  const flyer = new THREE.Group()
-  flyer.position.copy(v3(back.flyer.center))
-  scene.add(flyer)
-  for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * Math.PI * 2
-    sprite([Math.cos(a) * back.flyer.r, Math.sin(a) * back.flyer.r, 0.05], i % 6 ? '#8fb6ff' : '#ffe1b0', i % 6 ? 0.16 : 0.26, 0.9, flyer)
-  }
-  const water = (v) => 1.35 - ((v - 340) * 29.8) / 1448
-  const boats = [[382, 0.13, 0, '#ffd29a'], [412, -0.08, 0.4, '#bcd6ff'], [368, 0.05, 0.75, '#ff9d8a']].map(([v, speed, offset, color]) => ({
-    speed, offset, light: sprite([0, water(v), -29.8], color, 0.17),
-  }))
+  const city = createCity(scene, sky, layout.backdrop, sprite)
 
   /* ---------- rain on the far side of the glass ---------- */
   const glass = layout.window
@@ -387,16 +356,22 @@ export async function buildRoom(scene, renderer, onProgress) {
 
   /* ---------- air: lamplight you can see, dust drifting in it, screen light on the desk ---------- */
   const lampAt = v3(layout.lamp.bulb)
-  const fade = canvasTexture(4, 128, (ctx) => {
-    const g = ctx.createLinearGradient(0, 0, 0, 128)
-    g.addColorStop(0, 'rgba(255,255,255,0.9)')
-    g.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, 4, 128)
-  })
+  // a cone of lit air with no outline: it thins to nothing at its sides and before it reaches the desk
   const shaft = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.168, 0.36, 0.33, 48, 1, true),
-    new THREE.MeshBasicMaterial({ map: fade, color: '#ffdcb8', transparent: true, opacity: 0.032, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }),
+    new THREE.CylinderGeometry(0.165, 0.38, 0.33, 64, 1, true),
+    new THREE.ShaderMaterial({
+      uniforms: { tint: { value: new THREE.Color('#ffdcb8') }, strength: { value: 0.085 } },
+      vertexShader: /* glsl */ `varying float vDown; varying vec3 vNormal2, vView;
+        void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vDown = 1.0 - uv.y; vNormal2 = normalMatrix * normal; vView = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: /* glsl */ `uniform vec3 tint; uniform float strength; varying float vDown; varying vec3 vNormal2, vView;
+        void main() {
+          float side = pow(abs(dot(normalize(vNormal2), normalize(vView))), 2.6);
+          float fall = pow(1.0 - smoothstep(0.0, 1.0, vDown), 1.25) * smoothstep(0.0, 0.07, vDown);
+          gl_FragColor = vec4(tint, side * fall * strength);
+          #include <colorspace_fragment>
+        }`,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    }),
   )
   shaft.position.set(lampAt.x, lampAt.y - 0.17, lampAt.z)
   scene.add(shaft)
@@ -439,8 +414,7 @@ export async function buildRoom(scene, renderer, onProgress) {
         const lift = 1 + (id ? heat[id] ?? 0 : 0) * (id === open ? 0.06 : glow ? 0.5 : 0.42)
         material.color.copy(material.userData.base).multiplyScalar(lift * (1 - dim * (glow ? 0.45 : 0.6)))
       }
-      skyUniforms.time.value = t
-      skyUniforms.level.value = 1.04 * (1 - dim * 0.58)
+      city.update(t, dim)
       main.material.color.setScalar(1 - dim * 0.82)
       side.material.color.setScalar((1 - dim * 0.82) * (1 + (heat.btc ?? 0) * 0.25))
 
@@ -468,8 +442,6 @@ export async function buildRoom(scene, renderer, onProgress) {
       coreGlow.scale.setScalar(0.15 + h('chain') * 0.1)
       cubeLight.intensity = pulse * 0.7
       lampGlow.material.opacity = (0.26 + h('plain') * 0.4 * Math.abs(Math.sin(t * 11))) * (1 - dim * 0.7)
-      flyer.rotation.z = t * 0.05
-      for (const b of boats) b.light.position.x = ((((t * b.speed) / 14 + b.offset) % 1) + 1) % 1 * 30 - 15
 
       if (spin.idle && open !== 'travel' && !calm) spin.y += dt * (0.06 + h('travel') * 1.2)
       // up close it keeps turning, gently, unless someone has just chosen a place or dragged it
@@ -513,7 +485,7 @@ export async function buildRoom(scene, renderer, onProgress) {
       note.scale.setScalar(1 + h('contact') * 0.07)
       note.material.opacity = (0.9 + (calm ? 0 : Math.sin(t * 19) * 0.025) + h('contact') * 0.1) * (1 - dim * 0.8)
       noteGlow.material.opacity = (0.34 + h('contact') * 0.3) * (1 - dim * 0.7)
-      shaft.material.opacity = 0.032 * (1 - dim * 0.8) * (1 + h('plain') * 0.9)
+      shaft.material.uniforms.strength.value = 0.085 * (1 - dim * 0.8) * (1 + h('plain') * 0.9)
       pane.material.opacity = 0.5 * (1 - dim * 0.5)
       if (t - chartAt > 0.1) {
         drawChart(t)
