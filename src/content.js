@@ -385,7 +385,7 @@ export const spots = [
   { id: 'career', label: 'Career', object: 'Framed timeline' },
   { id: 'about', label: 'About me', object: 'My portrait' },
   { id: 'contact', label: 'Say hello', object: 'Note under my portrait' },
-  { id: 'sound', label: 'Rain on or off', object: 'Speaker puck' },
+  { id: 'sound', label: 'Sound on or off', object: 'Speaker puck' },
   { id: 'tour', label: 'Sit down for a tour', object: 'The chair' },
   { id: 'plain', label: 'Lights on: plain site', object: 'Light switch' },
 ]

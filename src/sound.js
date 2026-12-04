@@ -1,50 +1,8 @@
-// Rain and little object sounds, synthesised in the browser so there is nothing to download.
+// Little object sounds, synthesised in the browser so there is nothing to download.
+// No ambience for now; the owner will add music later.
 let ctx
 let master
 let muted = false
-
-function noise(seconds, colour) {
-  const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate)
-  const data = buffer.getChannelData(0)
-  let last = 0
-  for (let i = 0; i < data.length; i++) {
-    const white = Math.random() * 2 - 1
-    last = (last + colour * white) / (1 + colour)
-    data[i] = colour < 1 ? last * 3.2 : white
-  }
-  return buffer
-}
-
-function loop(buffer, type, frequency, gain, q = 0.5) {
-  const source = ctx.createBufferSource()
-  source.buffer = buffer
-  source.loop = true
-  const filter = ctx.createBiquadFilter()
-  filter.type = type
-  filter.frequency.value = frequency
-  filter.Q.value = q
-  const level = ctx.createGain()
-  level.gain.value = gain
-  source.connect(filter).connect(level).connect(master)
-  source.start()
-}
-
-function patter() {
-  if (!muted && ctx.state === 'running') {
-    const source = ctx.createBufferSource()
-    source.buffer = noise(0.03, 8)
-    const filter = ctx.createBiquadFilter()
-    filter.type = 'bandpass'
-    filter.frequency.value = 1800 + Math.random() * 4200
-    filter.Q.value = 7
-    const level = ctx.createGain()
-    level.gain.setValueAtTime(0.02 + Math.random() * 0.09, ctx.currentTime)
-    level.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.03)
-    source.connect(filter).connect(level).connect(master)
-    source.start()
-  }
-  setTimeout(patter, 40 + Math.random() * 190)
-}
 
 // Must be called from a click, which browsers require before any audio.
 export function startSound() {
@@ -56,10 +14,6 @@ export function startSound() {
   master.gain.setValueAtTime(0, ctx.currentTime)
   master.gain.linearRampToValueAtTime(muted ? 0 : 0.5, ctx.currentTime + 2.5)
   master.connect(ctx.destination)
-  loop(noise(4, 0.02), 'lowpass', 420, 0.2) // distant city
-  loop(noise(3, 8), 'highpass', 3200, 0.014) // rain on glass
-  loop(noise(5, 0.2), 'bandpass', 1100, 0.07) // steady downpour
-  patter()
   document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : ctx.resume()))
 }
 
