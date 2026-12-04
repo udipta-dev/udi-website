@@ -44,6 +44,8 @@ body.viewing #hotspots, body:not(.entered) #hotspots { display: none; }
 body.viewing #sound { display: none; }
 
 #top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 16px; padding: max(12px, env(safe-area-inset-top)) 16px 20px; background: linear-gradient(rgba(5, 8, 18, 0.78), transparent); }
+#top { pointer-events: none; } /* only its links catch taps; the sky behind stays touchable */
+#top > * { pointer-events: auto; }
 #brand { font-weight: 700; text-decoration: none; margin-right: auto; white-space: nowrap; }
 #nav { display: flex; gap: 4px; }
 #nav a { padding: 5px 11px; border-radius: 999px; font-size: 14px; text-decoration: none; }
@@ -101,8 +103,9 @@ body.sheet #tour { bottom: auto; top: 62px; }
 .countries strong { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
 .countries span { font-size: 12px; color: #b9c3da; display: block; }
 h3.region { margin: 18px 0 8px; font: 500 11px/1.5 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); }
-.ping-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 0; background: #0b1120; }
+.ping-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 58px; padding: 8px 0; background: #0b1120; }
 .ping-bar button { flex: none; padding: 9px 16px; cursor: pointer; }
+.ping-bar a { padding: 8px 14px; }
 .ping-bar span { font-weight: 600; line-height: 1.35; }
 .countries button { cursor: pointer; transition: border-color 0.25s, box-shadow 0.25s, background 0.25s; }
 .countries button[aria-pressed='true'] { border-color: #bfe4ff; background: rgba(96, 170, 255, 0.16); box-shadow: 0 0 20px rgba(100, 180, 255, 0.5), inset 0 0 18px rgba(120, 195, 255, 0.18); }

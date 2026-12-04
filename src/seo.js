@@ -127,7 +127,7 @@ export function pages(today) {
         person,
         crumbs([['Home', '/'], ['Photos', '/photos/']]),
       ),
-      body: `<section class="hero">${galleryHTML({ heading: 'h1' })}</section>`,
+      body: `<section class="hero">${galleryHTML({ heading: 'h1' }).replace('href="#guess"', 'href="/#guess"')}</section>`,
     },
     {
       url: '/talks/',

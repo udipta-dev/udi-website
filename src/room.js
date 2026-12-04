@@ -399,6 +399,7 @@ export async function buildRoom(scene, renderer, onProgress) {
   const spins = { reel: 0, web: 0 }
 
   return {
+    city,
     layout,
     globe,
     spin,
@@ -414,7 +415,7 @@ export async function buildRoom(scene, renderer, onProgress) {
         const lift = 1 + (id ? heat[id] ?? 0 : 0) * (id === open ? 0.06 : glow ? 0.5 : 0.42)
         material.color.copy(material.userData.base).multiplyScalar(lift * (1 - dim * (glow ? 0.45 : 0.6)))
       }
-      city.update(t, dim)
+      city.update(t, dim, dt)
       main.material.color.setScalar(1 - dim * 0.82)
       side.material.color.setScalar((1 - dim * 0.82) * (1 + (heat.btc ?? 0) * 0.25))
 

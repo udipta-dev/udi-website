@@ -8,9 +8,11 @@ import * as THREE from 'three'
 import { buildRoom } from './room.js'
 import { createRig, clamp } from './camera.js'
 import { photos, lightboxHTML } from './gallery.js'
+import { createEggs } from './eggs.js'
+import { createGame, gameHTML } from './game.js'
 import { LAYOUTS, drawSchematic, schematicSVG, stepsHTML, legendHTML } from './schematic.js'
 import { canvasTexture, SANS, MONO } from './util.js'
-import { spots, projects, travel } from './content.js'
+import { spots, projects, travel, profile } from './content.js'
 import { panelHTML, plainHTML, project } from './ui.js'
 import { facingRotation } from './globe.js'
 import { startSound, play, toggleSound } from './sound.js'
@@ -45,6 +47,21 @@ $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
   .join('')
 plain.innerHTML = plainHTML()
+const eggs = createEggs($('#stage'), { play, openPhoto: (photo) => openViewer({ photo }) })
+const game = createGame(panelBody, {
+  play,
+  // keep the globe still while someone aims
+  hold() {
+    room.globe.select(null)
+    Object.assign(room.spin, { idle: false, to: null, rest: 600 })
+  },
+  show(answer, guess) {
+    room.globe.select(answer.key)
+    room.globe.ping(guess)
+    room.globe.ping(answer)
+    turnTo(answer)
+  },
+})
 const browser = createBrowser($('#browser'))
 
 const go = (id) => {
@@ -72,7 +89,8 @@ function measure() {
   screen.sheet = !(screen.w / screen.h > 1.15 && screen.w >= 640)
   // with a diagram showing, a bottom sheet starts low so the diagram gets the screen
   const low = screen.sheet && Boolean(project(state.open))
-  screen.panel = screen.sheet ? Math.round(screen.h * (state.tall ? 0.82 : low ? 0.34 : 0.5)) : Math.round(clamp(screen.w * 0.34, 320, 440))
+  const guessing = location.hash === '#guess' // the game needs room for the photo and its buttons
+  screen.panel = screen.sheet ? Math.round(screen.h * (state.tall ? 0.82 : low ? 0.34 : guessing ? 0.57 : 0.5)) : Math.round(clamp(screen.w * 0.34, 320, 440))
   document.body.classList.toggle('sheet', screen.sheet)
   document.documentElement.style.setProperty('--panel', `${screen.panel}px`)
   renderer?.setSize(screen.w, screen.h)
@@ -190,8 +208,11 @@ function navigate() {
 function route() {
   routed = location.hash
   stopPing()
+  game.stop()
+  eggs.clear()
   const asked = decodeURIComponent(location.hash.slice(1))
-  const id = asked === 'blueprints' ? 'index' : asked === 'work' ? 'career' : asked
+  const guessing = asked === 'guess'
+  const id = guessing ? 'travel' : asked === 'blueprints' ? 'index' : asked === 'work' ? 'career' : asked
   const isPlain = id === 'plain' || !room
   document.body.classList.toggle('plain', isPlain)
   plain.hidden = !isPlain
@@ -222,7 +243,7 @@ function route() {
     return
   }
   browser.hide()
-  const html = panelHTML(id)
+  const html = guessing ? gameHTML() : panelHTML(id)
   const wasOpen = state.open
   state.open = html ? id : null
   state.since = clock()
@@ -247,6 +268,7 @@ function route() {
     return
   }
   panelBody.innerHTML = html
+  if (guessing) game.start()
   panelBody.scrollTop = 0
   panel.setAttribute('aria-label', label(id))
   panel.focus({ preventScroll: true })
@@ -358,8 +380,67 @@ function stepTour(i) {
   location.replace(`#${TOUR[i]}`)
 }
 
+/* ---------- hidden things ---------- */
+// a deck or a camera can be tapped repeatedly; one tap still opens it after a short pause
+const knocks = { days: { need: 5, reward: () => eggs.cards() }, photos: { need: 3, reward: () => eggs.print() } }
+function knock(id) {
+  const k = knocks[id]
+  k.n = (k.n ?? 0) + 1
+  clearTimeout(k.timer)
+  play('hover')
+  if (k.n >= k.need) {
+    k.n = 0
+    return k.reward()
+  }
+  k.timer = setTimeout(() => {
+    k.n = 0
+    go(id)
+  }, 450)
+}
+
+function outThere(e) {
+  const what = room.city.hit(e.clientX, e.clientY, rig.camera, screen.w, screen.h)
+  if (what === 'sands') {
+    eggs.mark('sands')
+    room.city.party()
+    eggs.toast('Fireworks over the bay')
+    play('draw')
+  }
+  if (what === 'plane') {
+    const places = travel.visited.filter((v) => !v.pinOnly && v.name !== 'Singapore')
+    const v = places[Math.floor(Math.random() * places.length)]
+    eggs.mark('plane')
+    go('travel')
+    eggs.toast(`Now boarding: <strong>${v.name}</strong>`)
+    setTimeout(() => {
+      if (state.open !== 'travel' || game.active) return
+      pickCountry(v.key)
+      reveal(v.key)
+    }, 1100)
+  }
+}
+
+function orbit() {
+  eggs.mark('orbit')
+  stopTour()
+  go('travel')
+  setTimeout(() => {
+    if (state.open !== 'travel' || game.active) return
+    stopPing()
+    startPing()
+    eggs.toast(`Orbit mode <a href="${profile.links.find((l) => l.label === 'Instagram').url}" target="_blank" rel="noopener">@thelandloper_ ↗</a>`, 9000)
+  }, 1300)
+}
+let typed = ''
+addEventListener('keydown', (e) => {
+  if (!room || e.key.length !== 1) return
+  typed = (typed + e.key.toLowerCase()).slice(-9)
+  if (typed === 'landloper') orbit()
+})
+
 function activate(id) {
   stopTour()
+  if (knocks[id]) return knock(id)
   if (id === 'keys') return go('index')
   if (id === 'sound') return $('#sound').click()
   if (id === 'tour') return stepTour(0)
@@ -413,6 +494,7 @@ const hitSpot = (e) => castAt(e, hotspots.map((h) => h.box))?.object.userData.id
 
 /* ---------- pointer ---------- */
 const drag = { on: false, moved: false }
+let press
 const touches = new Map()
 let pinch = 0
 
@@ -421,6 +503,15 @@ stage.addEventListener('pointerdown', (e) => {
   touches.set(e.pointerId, e)
   Object.assign(drag, { on: true, moved: touches.size > 1, x: e.clientX, y: e.clientY, yaw: look.yaw, pitch: look.pitch, pan: look.pan, spinX: room.spin.x, spinY: room.spin.y })
   pinch = 0
+  // holding the globe is the phone's way to type its secret word
+  clearTimeout(press)
+  if ((!state.open && hitSpot(e) === 'travel') || (state.open === 'travel' && !game.active && castAt(e, [room.globe.ball]))) {
+    press = setTimeout(() => {
+      if (!drag.on || drag.moved) return
+      drag.moved = true
+      orbit()
+    }, 850)
+  }
 })
 addEventListener('pointermove', (e) => {
   if (!room) return
@@ -463,6 +554,7 @@ addEventListener('pointermove', (e) => {
   }
 })
 const release = (e) => {
+  clearTimeout(press)
   touches.delete(e.pointerId)
   if (room && drag.on && !drag.moved && e.type === 'pointerup' && e.target.id === 'room' && state.entered) {
     if (state.open === 'travel') {
@@ -470,11 +562,13 @@ const release = (e) => {
       if (hit) {
         stopPing()
         const name = room.globe.countryAt(hit.uv)
-        if (pickCountry(name)) reveal(name)
+        if (game.active) game.guess(hit.uv.y * 180 - 90, hit.uv.x * 360 - 180, name)
+        else if (pickCountry(name)) reveal(name)
       }
     } else if (!state.open) {
       const id = hitSpot(e)
       if (id) activate(id)
+      else outThere(e)
     } else if (schematic?.mesh.visible && castAt(e, [schematic.mesh])) openViewer()
   }
   drag.on = false
@@ -527,6 +621,7 @@ $('#tour').addEventListener('click', () => {
   go('')
 })
 panelBody.addEventListener('click', (e) => {
+  game.click(e.target)
   const c = e.target.closest('[data-country]')
   if (c) {
     stopPing()

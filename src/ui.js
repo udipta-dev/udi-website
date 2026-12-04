@@ -55,7 +55,7 @@ export function panelHTML(id) {
       <nav class="pager"><a href="#${prev.id}">← ${prev.title}</a><a href="#${next.id}">${next.title} →</a></nav>`
   }
   const views = {
-    travel: () => `<p class="kicker">The globe</p><h2>${travel.total} countries travelled</h2><p>Resident of ${travel.resident}. Drag to spin it, or tap a shaded country.</p><div class="ping-bar"><button id="ping" class="cta">Ping them all</button><span id="ping-now" aria-live="polite"></span></div>${countryList()}`,
+    travel: () => `<p class="kicker">The globe</p><h2>${travel.total} countries travelled</h2><p>Resident of ${travel.resident}. Drag to spin it, or tap a shaded country.</p><div class="ping-bar"><button id="ping" class="cta">Ping them all</button><a class="cta ghost" href="#guess">Play: Where was I?</a><span id="ping-now" aria-live="polite"></span></div>${countryList()}`,
     talks: () => `<p class="kicker">On stage</p><h2>Talks</h2>${talkList()}`,
     study: () => `<p class="kicker">The small frame</p><h2>Education</h2>${timeline(education)}<p><a href="#career">See the whole career →</a></p>`,
     contact: () => `<p class="kicker">The note on the wall</p><h2>Say hello</h2>${hello()}`,

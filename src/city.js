@@ -9,7 +9,7 @@ const at = (u, v, d = DEPTH) => [((u - 836) * d) / 1448, 1.35 - ((v - 340) * d) 
 
 const vertex = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
 const fragment = /* glsl */ `
-  uniform sampler2D map; uniform float time, level; varying vec2 vUv;
+  uniform sampler2D map; uniform float time, level, boost; varying vec2 vUv;
   const vec2 SIZE = vec2(3472.0, 1060.0), ORIGIN = vec2(-900.0, -300.0);
   float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -85,7 +85,7 @@ const fragment = /* glsl */ `
 
     // every so often, a light show from the roof of Marina Bay Sands
     float c = mod(time + 38.0, 48.0);
-    float show = smoothstep(0.0, 2.5, c) * (1.0 - smoothstep(15.0, 18.0, c));
+    float show = max(boost, smoothstep(0.0, 2.5, c) * (1.0 - smoothstep(15.0, 18.0, c)));
     if (show > 0.0 && px.y < 182.0) {
       float s1 = beam(px, vec2(790.0, 148.0), -0.55 + sin(time * 0.62) * 0.5);
       float s2 = beam(px, vec2(878.0, 158.0), sin(time * 0.47 + 2.1) * 0.62);
@@ -99,7 +99,7 @@ const fragment = /* glsl */ `
 
 // glow(position, colour, size, opacity, parent) makes a soft additive dot
 export function createCity(scene, map, back, glow) {
-  const uniforms = { map: { value: map }, time: { value: 0 }, level: { value: 1.04 } }
+  const uniforms = { map: { value: map }, time: { value: 0 }, level: { value: 1.04 }, boost: { value: 0 } }
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(back.w, back.h), new THREE.ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment }))
   sheet.position.set(...back.center)
   scene.add(sheet)
@@ -129,12 +129,78 @@ export function createCity(scene, map, back, glow) {
   })
 
   // a plane on its way in to Changi
-  const plane = [dot(at(0, 70), '#ffffff', 0.17, 0), dot(at(0, 70), '#ff5a4a', 0.12, 0), dot(at(0, 70), '#cfe0ff', 0.09, 0)]
+  const plane = [dot(at(0, 100), '#ffffff', 0.24, 0), dot(at(0, 100), '#ff5a4a', 0.17, 0), dot(at(0, 100), '#cfe0ff', 0.13, 0)]
+
+  // fireworks, only when someone asks for them
+  const spark = boats[0].hull.s.material.map
+  const bursts = []
+  const queue = []
+  let party = 0
+  function burst(u, v, color) {
+    const n = 90
+    const centre = at(u, v, 29.7)
+    const position = new Float32Array(n * 3)
+    const speed = Array.from({ length: n }, () => {
+      const a = Math.random() * Math.PI * 2
+      const k = 0.2 + Math.sqrt(Math.random()) * 0.75
+      return [Math.cos(a) * k, Math.sin(a) * k]
+    })
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.BufferAttribute(position, 3))
+    const points = new THREE.Points(geometry, new THREE.PointsMaterial({ map: spark, color, size: 7 * Math.min(devicePixelRatio, 2), sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
+    points.frustumCulled = false
+    scene.add(points)
+    bursts.push({ points, centre, speed, age: 0 })
+  }
+  function fireworks(dt, dim) {
+    for (let i = queue.length - 1; i >= 0; i--) if ((queue[i].in -= dt) <= 0) burst(...queue.splice(i, 1)[0].args)
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i]
+      b.age += dt
+      const reach = 1 - Math.exp(-b.age * 2.6)
+      const p = b.points.geometry.attributes.position.array
+      b.speed.forEach(([x, y], j) => p.set([b.centre[0] + x * reach * 1.5, b.centre[1] + y * reach * 1.5 - b.age * b.age * 0.16, b.centre[2]], j * 3))
+      b.points.geometry.attributes.position.needsUpdate = true
+      b.points.material.opacity = Math.max(0, 1 - b.age / 2.1) * (1 - dim * 0.8)
+      if (b.age > 2.1) {
+        scene.remove(b.points)
+        b.points.geometry.dispose()
+        b.points.material.dispose()
+        bursts.splice(i, 1)
+      }
+    }
+  }
+
+  const probe = new THREE.Vector3()
+  const onScreen = (p, camera, w, h) => {
+    probe.copy(p).project(camera)
+    return [((probe.x + 1) / 2) * w, ((1 - probe.y) / 2) * h]
+  }
+  let flying = false
 
   const between = (a, b, k) => a + (b - a) * k
   return {
     uniforms,
-    update(t, dim) {
+    // what is under the finger out there
+    hit(x, y, camera, w, h) {
+      if (flying) {
+        const [px, py] = onScreen(plane[0].s.position, camera, w, h)
+        if (Math.hypot(px - x, py - y) < 44) return 'plane'
+      }
+      const [ax, ay] = onScreen(probe.clone().set(...at(740, 135)), camera, w, h)
+      const [bx, by] = onScreen(probe.clone().set(...at(1005, 340)), camera, w, h)
+      return x > ax && x < bx && y > ay && y < by ? 'sands' : null
+    },
+    party() {
+      party = 14
+      const colours = ['#ffd27a', '#7ee8ff', '#ff8fb0', '#c4a8ff', '#ffffff', '#9dffb4']
+      const sky = [[860, 70], [700, 110], [1000, 90], [780, 120], [1420, 110], [930, 55], [1500, 160], [660, 70], [880, 100]]
+      sky.forEach(([u, v], i) => queue.push({ in: 0.15 + i * 0.55, args: [u, v, colours[i % colours.length]] }))
+    },
+    update(t, dim, dt = 0.016) {
+      party = Math.max(0, party - dt)
+      uniforms.boost.value = Math.max(0, Math.min(1, (14 - party) * 2, party / 2))
+      fireworks(dt, dim)
       uniforms.time.value = t
       uniforms.level.value = 1.04 * (1 - dim * 0.58)
       for (const b of beacons) b.light.k = Math.pow(Math.max(Math.sin(t * b.rate + b.off), 0), 6)
@@ -152,8 +218,9 @@ export function createCity(scene, map, back, glow) {
       }
       const flight = (((t + 30) % 38) / 22) // 22 s crossing, then a quiet spell
       const u = between(1760, 240, flight)
-      const v = between(56, 116, flight)
+      const v = between(98, 158, flight) // low enough to clear the menu, so it can be tapped
       const seen = flight <= 1 ? 1 : 0
+      flying = Boolean(seen)
       plane.forEach((l, i) => l.s.position.set(...at(u + i * 11, v - i * 1.2)))
       plane[0].k = seen * (Math.sin(t * 9) > 0.55 ? 1 : 0.12)
       plane[1].k = seen * 0.9

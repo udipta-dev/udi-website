@@ -1,0 +1,27 @@
+#egg-chip { position: absolute; z-index: 3; left: 16px; top: calc(max(12px, env(safe-area-inset-top)) + 42px); padding: 4px 11px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); font: 500 11px/1.6 var(--mono); color: #cfe6ff; pointer-events: none; }
+#egg-chip.new { animation: egg-new 1.4s ease-out; }
+@keyframes egg-new { 0% { transform: scale(1.35); box-shadow: 0 0 30px rgba(120, 200, 255, 0.9); } 100% { transform: none; box-shadow: none; } }
+body.viewing #egg-chip, body:not(.entered) #egg-chip { display: none; }
+
+.egg-toast { position: absolute; z-index: 9; left: 50%; top: 96px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 14px; text-align: center; font-weight: 600; border: 1px solid rgba(190, 228, 255, 0.55); background: rgba(10, 20, 44, 0.9); box-shadow: 0 0 34px rgba(100, 180, 255, 0.4); animation: egg-in 0.35s ease-out; }
+.egg-toast a { margin-left: 8px; }
+@keyframes egg-in { from { opacity: 0; transform: translateY(-10px); } }
+
+.egg-print { position: absolute; z-index: 9; left: 50%; top: 50%; width: min(360px, 82vw); margin: 0; padding: 12px 12px 10px; background: #f4f2ec; color: #10182c; border-radius: 6px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65); transform: translate(-50%, -50%) rotate(-3deg); animation: egg-print 0.8s cubic-bezier(0.2, 0.9, 0.2, 1); cursor: pointer; }
+.egg-print img { display: block; width: 100%; max-height: 52vh; object-fit: cover; border-radius: 3px; animation: egg-develop 2.2s ease-out; }
+.egg-print figcaption { padding-top: 10px; text-align: center; font-weight: 700; }
+.egg-x { position: absolute; right: -12px; top: -12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #0b1226; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+@keyframes egg-print { from { transform: translate(-50%, 70vh) rotate(14deg) scale(0.4); } }
+@keyframes egg-develop { from { filter: brightness(2.6) saturate(0) blur(6px); } }
+
+.egg-fan { position: absolute; z-index: 9; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; background: rgba(4, 8, 20, 0.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.egg-fan p { margin: 0; }
+.fan { position: relative; width: min(190px, 44vw); aspect-ratio: 2 / 3; margin-bottom: min(84px, 16vw); perspective: 1000px; }
+.egg-card { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 130%; transition: transform 0.7s cubic-bezier(0.2, 0.85, 0.2, 1); }
+.egg-fan.open .egg-card { transform: rotate(calc(var(--i) * 14deg)); }
+.egg-fan.open .egg-card.lucky { z-index: 2; transform: translateY(-6%) scale(1.12) rotateY(180deg); transition-delay: 0.7s; }
+.face { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 2px solid #e0b45a; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); }
+.face.back { background: radial-gradient(circle, transparent 0 17%, #e0b45a 18% 20%, transparent 21% 29%, #e0b45a 30% 32%, transparent 33%), linear-gradient(160deg, #8d1c1c, #4a0b12); }
+.face.front { transform: rotateY(180deg); background: #120a06; }
+.face.front img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.face.front b { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 6px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); }

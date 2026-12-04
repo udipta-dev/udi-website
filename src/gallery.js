@@ -16,6 +16,7 @@ export const galleryHTML = ({ heading = 'h2' } = {}) => `
     <p class="kicker">The camera shelf</p>
     <${heading}>Photography</${heading}>
     <p>Frames from the road. <a href="${insta}" target="_blank" rel="me noopener">@thelandloper_ on Instagram ↗</a></p>
+    <p><a class="cta play" href="#guess">Play: Where was I? →</a></p>
     <div class="gal">${photos.map(tile).join('')}</div>
   </article>`
 
