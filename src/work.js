@@ -11,7 +11,7 @@ export function careerHTML({ heading = 'h2' } = {}) {
     <p class="kicker">${work.tag}</p>
     <${heading} class="wk-title">${work.line}</${heading}>
     <p class="wk-intro">${work.intro}</p>
-    <p class="wk-arc"><b>AI since 2014:</b> machine learning → deep learning → Einstein → generative → agentic</p>
+    <p class="wk-arc"><b>AI I've taken to market since 2014:</b> Efficient Frontier ML bidding → deep-learning bidding → Salesforce Einstein → Adobe Firefly → agentic AI</p>
     ${legendHTML()}<div class="b-diagram">${schematicSVG(work)}</div>
     <h3>Before that</h3>${timeline(career.slice(1))}
     <h3>Education</h3>${timeline(education)}
