@@ -132,17 +132,17 @@ export async function buildRoom(scene, renderer, onProgress) {
   }
   if (layout.posters?.career) {
     // one entry per chapter, newest first
-    const chapters = [['NOW', 'Adobe', 'AI solutions'], ['2025', 'Adobe', 'Firefly, gen AI'], ['2024', 'CMO', 'Thravos, Bowled'], ['2021', 'Salesforce', 'Data and AI'], ['2020', 'RTB House', 'Deep learning ads'], ['2019', 'NK BigStar', 'Co-founder'], ['2014', 'Adobe', 'ML ad platform'], ['2009', 'The start', 'India, London']]
+    const chapters = [['2025 TO NOW', 'Adobe', 'AI solutions, Firefly'], ['2024', 'CMO', 'Thravos, Bowled'], ['2021', 'Salesforce', 'Data and AI'], ['2020', 'RTB House', 'Deep learning ads'], ['2019', 'NK BigStar', 'Co-founder'], ['2014', 'Adobe', 'ML ad platform'], ['2009', 'The start', 'India, London']]
     poster(layout.posters.career, 500, 1070, 'career', (ctx, w, h) => {
       display(ctx, w, h, 'Career')
       ctx.strokeStyle = 'rgba(124,200,255,0.5)'
       ctx.lineWidth = 4
       ctx.beginPath()
       ctx.moveTo(52, 158)
-      ctx.lineTo(52, h - 70)
+      ctx.lineTo(52, 170 + (chapters.length - 1) * 128)
       ctx.stroke()
       chapters.forEach(([year, who, what], i) => {
-        const y = 170 + i * 112
+        const y = 170 + i * 128
         ctx.fillStyle = i === 0 ? '#ffffff' : '#7cc8ff'
         ctx.beginPath()
         ctx.arc(52, y, 13, 0, Math.PI * 2)

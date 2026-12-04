@@ -247,8 +247,7 @@ export const education = [
 ]
 
 export const career = [
-  { when: '2026 to now', role: 'Expert Solution Consultant', org: 'Adobe', note: 'Experience Platform and GenStudio. Enterprise solution design.' },
-  { when: '2025 to 2026', role: 'Senior Specialist, Firefly Enterprise', org: 'Adobe', note: 'Generative AI creative automation for enterprises.' },
+  { when: '2025 to now', role: 'Expert Solution Consultant', org: 'Adobe', note: 'Experience Platform and GenStudio, enterprise solution design. Previously Senior Specialist for Firefly Enterprise: generative AI creative automation.' },
   { when: '2024 to 2025', role: 'Chief Marketing Officer', org: 'Thravos.io', note: 'Generative AI workflows, 86,000+ community members.' },
   { when: '2024', role: 'Chief Marketing Officer', org: 'Bowled.io', note: 'Unified customer profiles for 500K monthly active users.' },
   { when: '2021 to 2024', role: 'Data Cloud Sales Specialist', org: 'Salesforce', note: 'Top 10 in APAC for AI and Data Cloud.' },
