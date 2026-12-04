@@ -74,7 +74,7 @@ const footer = `<footer class="site-foot"><p>${profile.name} · ${profile.place}
 // Plain questions and plain answers, for answer engines and for people in a hurry.
 const names = (list) => list.map((p) => p.title).join(', ')
 export const faq = [
-  ['Who is Udipta Basumatari?', `${profile.name} is based in ${profile.place}, builds AI products and gets them into the market. Udipta is an Expert Solution Consultant at Adobe, working on Experience Platform, agentic AI and Firefly, and a co-founder of the streaming platform NK BigStar.`],
+  ['Who is Udipta Basumatari?', `${profile.name} is based in ${profile.place}, takes AI into enterprises and builds AI products. Udipta is an Expert Solution Consultant at Adobe, working on Experience Platform, agentic AI and Firefly, and a co-founder of the streaming platform NK BigStar.`],
   ['What does Udipta Basumatari do at work?', `${profile.name} is an Expert Solution Consultant at Adobe in Singapore, helping enterprises put AI to work: Experience Platform, agentic AI with CX Enterprise Coworker, and generative AI with Firefly, from discovery through to activation.`],
   ['What has Udipta Basumatari built?', `Key work: ${names(projects.filter((p) => p.key))}. Also: ${names(projects.filter((p) => !p.key && p.id !== 'chain'))}.`],
   ['What does Udipta Basumatari do with AI?', 'Builds products with AI inside them, directs teams of AI coding agents to ship them, and helps enterprises adopt AI products through Adobe.'],
@@ -95,7 +95,7 @@ export function pages(today) {
   const out = [
     {
       url: '/about/',
-      title: `About ${profile.name} | AI products, built and distributed`,
+      title: `About ${profile.name} | Enterprise AI and AI products`,
       description: `${profile.name}, ${profile.place}: ${profile.line} 16+ years in ad and marketing technology, co-founder of NK BigStar.`,
       data: graph(profilePage('/about/'), person, crumbs([['Home', '/'], ['About', '/about/']])),
       body: `<section class="hero">${aboutHTML()}</section>${faqHTML}`,
@@ -179,8 +179,8 @@ export function staticPage(page, css) {
 export const home = (today) => {
   const meta = {
     url: '/',
-    title: `${profile.name} | AI products, built and distributed`,
-    description: `${profile.name} builds AI products and gets them into the market. Singapore. NK BigStar, Is My Job Screwed?, 18 Days and Mind Decoded.`,
+    title: `${profile.name} | Enterprise AI, and AI products of my own`,
+    description: `${profile.name} takes AI into enterprises and builds AI products. Singapore. NK BigStar, Is My Job Screwed?, 18 Days and Mind Decoded.`,
     data: graph(
       { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: profile.name, publisher: { '@id': PERSON } },
       { '@type': 'ProfilePage', '@id': `${SITE}/#page`, url: `${SITE}/`, dateModified: today, mainEntity: { '@id': PERSON } },

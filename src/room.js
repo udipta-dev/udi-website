@@ -230,8 +230,8 @@ export async function buildRoom(scene, renderer, onProgress) {
     ctx.fillText(profile.name.toUpperCase(), w / 2, 192)
     ctx.fillStyle = '#ffffff'
     ctx.font = `600 58px ${SANS}`
-    ctx.fillText('I build AI products', w / 2, 258)
-    ctx.fillText('and distribute them.', w / 2, 322)
+    ctx.fillText('I take AI into enterprises,', w / 2, 258)
+    ctx.fillText('and build my own.', w / 2, 322)
     ctx.fillStyle = '#e8eeff'
     ctx.font = `500 23px ${MONO}`
     ctx.fillText('open projects →', w / 2, 368)
