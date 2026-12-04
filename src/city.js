@@ -70,7 +70,9 @@ const fragment = /* glsl */ `
       float k = hash(w + 17.0);
       float on = step(0.9, k) * smoothstep(0.55, 0.8, sin(time * (0.12 + hash(w) * 0.3) + k * 90.0));
       float dark = 1.0 - smoothstep(0.17, 0.3, lum(col));
-      col += mix(vec3(1.0, 0.76, 0.46), vec3(0.7, 0.86, 1.0), step(0.72, hash(w + 2.0))) * on * dark * towers(px) * step(inside.x, 0.7) * step(inside.y, 0.55) * 0.72;
+      // soft-edged panes, so they stay windows and not squares when a phone enlarges the view
+      float pane = smoothstep(0.0, 0.3, inside.x) * (1.0 - smoothstep(0.45, 0.8, inside.x)) * smoothstep(0.0, 0.25, inside.y) * (1.0 - smoothstep(0.3, 0.65, inside.y));
+      col += mix(vec3(1.0, 0.76, 0.46), vec3(0.7, 0.86, 1.0), step(0.72, hash(w + 2.0))) * on * dark * towers(px) * pane * 0.58;
     }
 
     // traffic along the waterfront: white one way, red the other

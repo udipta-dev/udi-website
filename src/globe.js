@@ -54,7 +54,7 @@ export function createGlobe(radius) {
   const group = new THREE.Group()
   const ball = mesh(
     new THREE.SphereGeometry(radius, 64, 48),
-    new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.46, roughness: 0.38, metalness: 0.15 }),
+    new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.46, roughness: 0.72, metalness: 0.05 }),
     0, 0, 0, group,
   )
   // only places too small to read as a shape get a dot

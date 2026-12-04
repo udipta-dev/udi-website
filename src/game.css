@@ -2,6 +2,7 @@
 .g-photo { display: block; width: 100%; max-height: 34vh; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
 body.sheet .g-photo { max-height: 21vh; }
 body.sheet #game { margin-bottom: -12px; }
+body.sheet.guessing #top { display: none; } /* every pixel goes to the globe */
 body.sheet .g-ask { margin: 8px 0 0; font-size: 14px; }
 body.sheet .g-answer { margin: 8px 0; }
 .g-ask { margin: 10px 0; }

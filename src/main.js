@@ -41,7 +41,7 @@ const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Browse p
 const spotFor = (id) => (id === 'rank' ? 'btc' : id)
 
 /* ---------- navigation ---------- */
-const NAV = [['about', 'About'], ['career', 'Career'], ['index', 'Projects'], ['talks', 'Talks'], ['travel', 'Travel'], ['photos', 'Photos']]
+const NAV = [['about', 'About'], ['career', 'Career'], ['index', 'Projects'], ['guess', 'Play'], ['photos', 'Photos'], ['travel', 'Travel'], ['talks', 'Talks'], ['contact', 'Say hello']]
 $('#nav').innerHTML = NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')
 $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
@@ -73,7 +73,7 @@ const go = (id) => {
 }
 
 /* ---------- state ---------- */
-const state = { open: null, since: 0, hover: null, entered: false, enteredAt: 0, instant: reduced, browsing: false, tall: false }
+const state = { open: null, since: 0, hover: null, entered: false, enteredAt: 0, instant: reduced, browsing: false, tall: false, guessing: false, globeZoom: 1, full: false }
 const look = { yaw: 0, pitch: 0, pan: 0, zoom: 1, pointer: { x: 0, y: 0 } }
 const screen = { w: 1, h: 1, sheet: false, panel: 0 }
 let renderer, scene, rig, room, target, effects
@@ -92,6 +92,10 @@ function measure() {
   const guessing = location.hash === '#guess' // the game needs room for the photo and its buttons
   screen.panel = screen.sheet ? Math.round(screen.h * (state.tall ? 0.82 : low ? 0.34 : guessing ? 0.57 : 0.5)) : Math.round(clamp(screen.w * 0.34, 320, 440))
   document.body.classList.toggle('sheet', screen.sheet)
+  // full screen globe: the panel steps aside, keeping only the photo while a game is on
+  const full = state.full && screen.sheet && state.open === 'travel'
+  if (full) screen.panel = guessing ? 196 : 0
+  document.body.classList.toggle('full', full)
   document.documentElement.style.setProperty('--panel', `${screen.panel}px`)
   renderer?.setSize(screen.w, screen.h)
   effects?.resize()
@@ -183,9 +187,33 @@ viewer.addEventListener('click', (e) => {
 })
 
 /* ---------- where the camera wants to be ---------- */
+function setFull(on, redraw = true) {
+  state.full = on
+  state.globeZoom = on ? 1.4 : 1
+  const b = $('#globefull')
+  b.textContent = on ? 'Exit full screen' : 'Full screen ⤢'
+  b.setAttribute('aria-pressed', on)
+  if (redraw) measure()
+  else document.body.classList.remove('full')
+}
+$('#globefull').addEventListener('click', () => setFull(!state.full))
+
+// On a phone the game is all globe: it fills the space above the photo. Pinching goes closer.
+function globeShot() {
+  const { center, r } = room.layout.globe
+  const close = screen.sheet && (state.guessing || state.full)
+  const area = close ? { x: 0, y: 6, w: screen.w, h: screen.h - screen.panel - 6 } : freeArea()
+  const shot = screen.sheet
+    ? rig.object(screen, area, { center, size: [r * 2, r * 2] }, [0.05, 0.08, 1], close ? 0.6 : 0.72)
+    : rig.object(screen, area, room.layout.hotspots.travel, ANGLES.travel.slice(0, 3))
+  shot.f *= state.globeZoom
+  return shot
+}
+
 function aim() {
   const id = state.open
   if (!id) return rig.home(screen, look)
+  if (id === 'travel' && !state.browsing) return globeShot()
   // the browser opens out of the middle screen, so stand square in front of it
   if (state.browsing) return rig.object(screen, { x: 0, y: 0, w: screen.w, h: screen.h }, room.layout.hotspots.index, [0, 0.04, 1], 0.85)
   const key = spotFor(id)
@@ -212,6 +240,10 @@ function route() {
   eggs.clear()
   const asked = decodeURIComponent(location.hash.slice(1))
   const guessing = asked === 'guess'
+  state.guessing = guessing
+  state.globeZoom = 1
+  document.body.classList.toggle('guessing', guessing)
+  setFull(false, false)
   const id = guessing ? 'travel' : asked === 'blueprints' ? 'index' : asked === 'work' ? 'career' : asked
   const isPlain = id === 'plain' || !room
   document.body.classList.toggle('plain', isPlain)
@@ -251,11 +283,12 @@ function route() {
   state.tall = false
   measure()
   panel.classList.toggle('open', Boolean(state.open))
+  document.body.classList.toggle('globe', state.open === 'travel')
   panel.inert = !state.open
   document.body.classList.toggle('viewing', Boolean(state.open))
   document.body.classList.toggle('diagram', Boolean(project(state.open)))
   hideViewer()
-  document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === `#${id}`))
+  document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === `#${guessing ? 'guess' : id}`))
   hideSchematic()
   if (id === 'travel') {
     room.globe.detail()
@@ -472,15 +505,44 @@ function buildHotspots() {
 }
 
 const projected = new THREE.Vector3()
+function nudge(now) {
+  if (state.nudge == null) return
+  const since = now - state.nudge
+  const theirs = drag.on || state.open || document.body.classList.contains('panned')
+  if (theirs || since > 4.6) {
+    if (!theirs) look.pan = 0
+    state.nudge = null
+  } else if (since > 2) {
+    const k = (since - 2) / 2.6
+    look.pan = -0.42 * Math.sin(Math.PI * 2 * k) * (1 - k * 0.35)
+  }
+}
+
+// Phones cannot hover, so the markers nearest the middle say what they are.
+function nameDots(shown) {
+  const taken = []
+  const on = state.entered && !state.open && (!finePointer || screen.w < 700)
+  for (const h of shown.sort((a, b) => Math.abs(a.x - screen.w / 2) - Math.abs(b.x - screen.w / 2))) {
+    const half = label(h.id).length * 3.5 + 12
+    const fits = on && h.seen && taken.length < 3 && h.x - half > 4 && h.x + half < screen.w - 4 && h.y > 108 && h.y < screen.h - 130
+    const clear = fits && taken.every((t) => Math.abs(t.x - h.x) > t.half + half + 4 || Math.abs(t.y - h.y) > 30)
+    if (clear) taken.push({ x: h.x, y: h.y, half })
+    h.el.classList.toggle('named', clear)
+  }
+}
+
 function placeHotspots() {
-  for (const { el, dot } of hotspots) {
+  const shown = []
+  for (const { id, el, dot } of hotspots) {
     projected.copy(dot).project(rig.camera)
     const x = ((projected.x + 1) / 2) * screen.w
     const y = ((1 - projected.y) / 2) * screen.h
     const seen = projected.z < 1 && x > 8 && x < screen.w - 8 && y > 40 && y < screen.h - 40
     el.style.transform = `translate(${x}px, ${y}px)`
     el.style.visibility = seen ? 'visible' : 'hidden'
+    shown.push({ id, el, x, y, seen })
   }
+  nameDots(shown)
 }
 
 const ray = new THREE.Raycaster()
@@ -524,6 +586,7 @@ addEventListener('pointermove', (e) => {
     const [a, b] = [...touches.values()]
     const gap = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
     if (pinch && !state.open) look.zoom = clamp((look.zoom * gap) / pinch, 1, 2)
+    if (pinch && state.open === 'travel') state.globeZoom = clamp((state.globeZoom * gap) / pinch, 0.8, 3.2)
     pinch = gap
     return
   }
@@ -541,8 +604,10 @@ addEventListener('pointermove', (e) => {
     room.spin.to = null
     room.spin.rest = 3
     stopPing()
-    room.spin.y = drag.spinY + dx * 0.007
-    room.spin.x = clamp(drag.spinX + dy * 0.005, -1.1, 1.1)
+    // the bigger the globe on screen, the less each pixel of drag should turn it
+    const grip = 1 / (state.globeZoom * (state.guessing && screen.sheet ? 1.6 : 1))
+    room.spin.y = drag.spinY + dx * 0.007 * grip
+    room.spin.x = clamp(drag.spinX + dy * 0.006 * grip, -1.2, 1.2)
   } else if (!state.open) {
     document.body.classList.add('panned')
     if (screen.w < screen.h) {
@@ -579,6 +644,7 @@ stage.addEventListener(
   'wheel',
   (e) => {
     if (!state.open && e.target.id === 'room') look.zoom = clamp(look.zoom * Math.exp(-e.deltaY * 0.0012), 1, 2)
+    if (state.open === 'travel' && e.target.id === 'room') state.globeZoom = clamp(state.globeZoom * Math.exp(-e.deltaY * 0.0012), 0.8, 3.2)
   },
   { passive: true },
 )
@@ -622,6 +688,7 @@ $('#tour').addEventListener('click', () => {
 })
 panelBody.addEventListener('click', (e) => {
   game.click(e.target)
+  if (state.guessing && !game.active && state.full) setFull(false) // the score needs the whole panel
   const c = e.target.closest('[data-country]')
   if (c) {
     stopPing()
@@ -646,6 +713,7 @@ function enter(withSound) {
   state.enteredAt = clock()
   document.body.classList.add('entered')
   $('#intro').inert = true
+  if (screen.w < screen.h && !reduced && !location.hash) state.nudge = clock()
   if (withSound) {
     startSound()
     const b = $('#sound')
@@ -690,6 +758,7 @@ async function start() {
     const dt = Math.min(now - last, 0.1)
     last = now
     if (document.body.classList.contains('plain')) return
+    nudge(now)
     target = state.entered || state.instant ? aim() : out
     const arriving = now - state.enteredAt < 2.8 && !state.open
     const speed = arriving ? 1.7 : 4.2

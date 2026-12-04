@@ -37,7 +37,7 @@ export function createGame(panel, { show, hold, play }) {
     hold()
     box().innerHTML = `<p class="g-step">Photo ${round + 1} of ${ROUNDS} · ${score} points</p>
       <img class="g-photo" src="/photos/s/${p.id}.webp" alt="Where was this taken?">
-      <p class="g-ask">Drag the globe, then tap where you think this was.</p>`
+      <p class="g-ask">Drag to turn, pinch to zoom, then tap where this was.</p>`
     panel.scrollTop = 0
   }
 
