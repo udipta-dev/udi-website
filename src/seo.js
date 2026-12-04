@@ -3,7 +3,7 @@
 import { profile, projects, career, education, talks, travel, work } from './content.js'
 import { plainHTML, proof, stack, actions } from './ui.js'
 import { aboutHTML } from './about.js'
-import { workHTML } from './work.js'
+import { careerHTML } from './work.js'
 import { schematicSVG, stepsHTML, legendHTML, aiSummary } from './schematic.js'
 
 export const SITE = 'https://udipta.com'
@@ -66,7 +66,7 @@ export function head({ url, title, description, image = '/og.jpg', data }) {
 }
 
 const nav = `<header class="plain-head"><a href="/" class="brand">${profile.name}</a>
-  <nav class="site-nav"><a href="/about/">About</a><a href="/work/">Work</a><a href="/projects/">Projects</a><a href="/talks/">Talks</a><a class="cta ghost" href="/">Enter the 3D room</a></nav></header>`
+  <nav class="site-nav"><a href="/about/">About</a><a href="/career/">Career</a><a href="/projects/">Projects</a><a href="/talks/">Talks</a><a class="cta ghost" href="/">Enter the 3D room</a></nav></header>`
 
 const footer = `<footer class="site-foot"><p>${profile.name} · ${profile.place} · ${profile.links.map((l) => `<a href="${l.url}" rel="me">${l.label}</a>`).join(' · ')} · <a href="https://github.com/udipta-dev" rel="me">GitHub</a></p></footer>`
 
@@ -74,10 +74,11 @@ const footer = `<footer class="site-foot"><p>${profile.name} · ${profile.place}
 const names = (list) => list.map((p) => p.title).join(', ')
 export const faq = [
   ['Who is Udipta Basumatari?', `${profile.name} is based in ${profile.place}, builds AI products and gets them into the market. Udipta is an Expert Solution Consultant at Adobe, working on Experience Platform and GenStudio, and a co-founder of the streaming platform NK BigStar.`],
-  ['What does Udipta Basumatari do at work?', `At Adobe in Singapore, ${profile.name} is the technical expert in enterprise sales for Experience Platform and GenStudio: discovery, solution design, demos and proofs of concept. Earlier work includes growing Adobe Advertising Cloud in Southeast Asia from 3 to 42 clients and ranking Top 10 in APAC for AI and Data Cloud at Salesforce.`],
+  ['What does Udipta Basumatari do at work?', `${profile.name} is an Expert Solution Consultant at Adobe in Singapore, helping enterprises put AI to work across Experience Platform and GenStudio: discovery, solution design, demos and proofs of concept, through to activation.`],
   ['What has Udipta Basumatari built?', `Key work: ${names(projects.filter((p) => p.key))}. Also: ${names(projects.filter((p) => !p.key && p.id !== 'chain'))}.`],
   ['What does Udipta Basumatari do with AI?', 'Builds products with AI inside them, directs teams of AI coding agents to ship them, and helps enterprises adopt AI products through Adobe.'],
   ['Where has Udipta Basumatari spoken?', talks.map((t) => `${t.event}${t.year ? ` (${t.year})` : ''}`).join('; ') + '.'],
+  ['Which countries has Udipta Basumatari visited?', `${travel.total} countries, plus ${travel.also}: ${travel.visited.filter((v) => !['Hong Kong', 'Macau'].includes(v.name)).map((v) => v.name).sort().join(', ')}.`],
   ['How can I get in touch?', 'Through LinkedIn at linkedin.com/in/udiptab.'],
 ]
 const faqHTML = `<section><h2>Questions and answers</h2>${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}</section>`
@@ -99,11 +100,11 @@ export function pages(today) {
       body: `<section class="hero">${aboutHTML()}</section>${faqHTML}`,
     },
     {
-      url: '/work/',
-      title: `${profile.name} at work | Distributing AI to enterprises`,
-      description: `${profile.name} at Adobe, Salesforce and RTB House: ad platform clients from 3 to 42, Top 10 in APAC for AI and Data Cloud.`,
-      data: graph(person, crumbs([['Home', '/'], ['Work', '/work/']])),
-      body: `<section class="hero">${workHTML({ heading: 'h1' }).replace('href="#index"', 'href="/projects/"')}</section>`,
+      url: '/career/',
+      title: `${profile.name} | Career: Adobe and before`,
+      description: `${profile.name} is an Expert Solution Consultant at Adobe in Singapore, putting AI to work for enterprises. Earlier: Salesforce, RTB House, Adobe Advertising Cloud.`,
+      data: graph(person, crumbs([['Home', '/'], ['Career', '/career/']])),
+      body: `<section class="hero">${careerHTML({ heading: 'h1' }).replace('href="#index"', 'href="/projects/"')}</section>`,
     },
     {
       url: '/projects/',
@@ -174,7 +175,7 @@ export const home = (today) => {
       person,
     ),
   }
-  const links = `<nav class="site-nav"><a href="/about/">About</a> · <a href="/work/">Work</a> · <a href="/projects/">Projects</a> · <a href="/talks/">Talks</a> · ${projects.map((p) => `<a href="${path(p)}">${p.title}</a>`).join(' · ')}</nav>`
+  const links = `<nav class="site-nav"><a href="/about/">About</a> · <a href="/career/">Career</a> · <a href="/projects/">Projects</a> · <a href="/talks/">Talks</a> · ${projects.map((p) => `<a href="${path(p)}">${p.title}</a>`).join(' · ')}</nav>`
   return { meta, body: `${plainHTML()}<main>${faqHTML}${links}</main>` }
 }
 
@@ -192,7 +193,7 @@ export const llms = () => `# ${profile.name}
 
 ## Pages
 - [About](${SITE}/about/): background, career, talks, questions and answers
-- [Work](${SITE}/work/): ${work.line} ${work.proof.map(([n, label]) => `${n} ${label}`).join('; ')}.
+- [Career](${SITE}/career/): ${work.intro}
 - [Projects](${SITE}/projects/): every build and the AI inside it
 - [Talks](${SITE}/talks/): conference talks and panels
 

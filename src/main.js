@@ -38,7 +38,7 @@ const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Browse p
 const spotFor = (id) => (id === 'rank' ? 'btc' : id)
 
 /* ---------- navigation ---------- */
-const NAV = [['about', 'About'], ['work', 'Work'], ['index', 'Projects'], ['talks', 'Talks'], ['travel', 'Travel'], ['photos', 'Photos']]
+const NAV = [['about', 'About'], ['career', 'Career'], ['index', 'Projects'], ['talks', 'Talks'], ['travel', 'Travel'], ['photos', 'Photos']]
 $('#nav').innerHTML = NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')
 $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
@@ -162,8 +162,9 @@ function navigate() {
 
 function route() {
   routed = location.hash
+  stopPing()
   const asked = decodeURIComponent(location.hash.slice(1))
-  const id = asked === 'blueprints' ? 'index' : asked === 'career' ? 'work' : asked
+  const id = asked === 'blueprints' ? 'index' : asked === 'work' ? 'career' : asked
   const isPlain = id === 'plain' || !room
   document.body.classList.toggle('plain', isPlain)
   plain.hidden = !isPlain
@@ -176,7 +177,7 @@ function route() {
     document.body.classList.remove('viewing')
     return
   }
-  const own = id === 'about' || id === 'work' // pages with their own tab on the middle screen
+  const own = id === 'about' || id === 'career' // pages with their own tab on the middle screen
   const screenPage = id === 'index' || own || id.startsWith('screen-')
   state.browsing = screenPage
   if (screenPage) {
@@ -231,12 +232,67 @@ function route() {
 function pickCountry(name) {
   room.globe.select(name)
   for (const b of panelBody.querySelectorAll('[data-country]')) b.setAttribute('aria-pressed', b.dataset.country === name)
-  const v = travel.visited.find((c) => c.name === name)
+  const v = travel.visited.find((c) => c.key === name)
   if (v) {
-    room.spin.idle = false
-    room.spin.y = facingRotation(v.lon)
-    room.spin.x = THREE.MathUtils.degToRad(v.lat) * 0.8
+    turnTo(v)
+    room.globe.ping(v)
   }
+  return v
+}
+
+function turnTo(v) {
+  room.spin.idle = false
+  room.spin.to = { x: THREE.MathUtils.degToRad(v.lat) * 0.8, y: facingRotation(v.lon) }
+}
+
+// keeps the chosen card in sight without scrolling anything but the panel
+function reveal(name) {
+  const card = panelBody.querySelector(`[data-country="${name}"]`)
+  if (!card) return
+  const view = panelBody.getBoundingClientRect()
+  const box = card.getBoundingClientRect()
+  if (box.top < view.top + 70 || box.bottom > view.bottom) panelBody.scrollTop += box.top - view.top - view.height / 2
+}
+
+/* ---------- ping them all: one hop after another, always to the nearest place left ---------- */
+function route66() {
+  const left = [...travel.visited]
+  const path = [left.splice(left.findIndex((v) => v.name === 'Singapore'), 1)[0]]
+  const far = (a, b) => {
+    const rad = Math.PI / 180
+    return Math.acos(Math.min(1, Math.sin(a.lat * rad) * Math.sin(b.lat * rad) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.cos((a.lon - b.lon) * rad)))
+  }
+  while (left.length) {
+    const here = path.at(-1)
+    let best = 0
+    for (let i = 1; i < left.length; i++) if (far(here, left[i]) < far(here, left[best])) best = i
+    path.push(left.splice(best, 1)[0])
+  }
+  return path
+}
+
+let pinging = null
+function stopPing(note = '') {
+  if (!pinging) return
+  clearTimeout(pinging)
+  pinging = null
+  const button = $('#ping')
+  if (button) button.textContent = 'Ping them all'
+  const now = $('#ping-now')
+  if (now) now.textContent = note
+}
+
+function startPing() {
+  const path = route66()
+  const hop = (i) => {
+    if (i >= path.length) return stopPing(`${travel.total} countries, and ${travel.also}`)
+    pickCountry(path[i].key)
+    $('#ping-now').textContent = `${path[i].name} · ${i + 1} of ${path.length}`
+    play('hover')
+    pinging = setTimeout(() => hop(i + 1), 620)
+  }
+  $('#ping').textContent = 'Stop'
+  hop(0)
 }
 
 /* ---------- hotspots: markers for keyboards and thumbs, boxes for the mouse ---------- */
@@ -249,7 +305,7 @@ function setHover(id) {
 }
 
 /* ---------- objects that do something instead of opening a page ---------- */
-const TOUR = ['work', 'bigstar', 'jobs', 'days', 'mind', 'nexus', 'chain', 'btc', 'travel', 'talks']
+const TOUR = ['career', 'bigstar', 'jobs', 'days', 'mind', 'nexus', 'chain', 'btc', 'travel', 'talks']
 let tour = null
 
 function stopTour() {
@@ -273,7 +329,6 @@ function stepTour(i) {
 function activate(id) {
   stopTour()
   if (id === 'keys') return go('index')
-  if (id === 'career') return go('work') // the frame on the wall
   if (id === 'mindbook') return go('mind')
   if (id === 'sound') return $('#sound').click()
   if (id === 'tour') return stepTour(0)
@@ -361,6 +416,8 @@ addEventListener('pointermove', (e) => {
   setHover(null)
   if (state.open === 'travel') {
     room.spin.idle = false
+    room.spin.to = null
+    stopPing()
     room.spin.y = drag.spinY + dx * 0.007
     room.spin.x = clamp(drag.spinX + dy * 0.005, -1.1, 1.1)
   } else if (!state.open) {
@@ -378,7 +435,11 @@ const release = (e) => {
   if (room && drag.on && !drag.moved && e.type === 'pointerup' && e.target.id === 'room' && state.entered) {
     if (state.open === 'travel') {
       const hit = castAt(e, [room.globe.ball])
-      if (hit) pickCountry(room.globe.countryAt(hit.uv))
+      if (hit) {
+        stopPing()
+        const name = room.globe.countryAt(hit.uv)
+        if (pickCountry(name)) reveal(name)
+      }
     } else if (!state.open) {
       const id = hitSpot(e)
       if (id) activate(id)
@@ -428,7 +489,14 @@ $('#tour').addEventListener('click', () => {
 })
 panelBody.addEventListener('click', (e) => {
   const c = e.target.closest('[data-country]')
-  if (c) pickCountry(c.dataset.country)
+  if (c) {
+    stopPing()
+    pickCountry(c.dataset.country)
+  }
+  if (e.target.closest('#ping')) {
+    if (pinging) stopPing()
+    else startPing()
+  }
 })
 $('#sound').addEventListener('click', (e) => {
   startSound()

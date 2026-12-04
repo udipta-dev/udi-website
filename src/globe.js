@@ -20,7 +20,7 @@ export function facingRotation(lon) {
 }
 
 export function createGlobe(radius) {
-  const visited = new Set(travel.visited.map((v) => v.name))
+  const visited = new Set(travel.visited.map((v) => v.key))
   let countries = []
   let selected = null
 
@@ -57,9 +57,35 @@ export function createGlobe(radius) {
     new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.46, roughness: 0.38, metalness: 0.15 }),
     0, 0, 0, group,
   )
-  for (const v of travel.visited) {
-    const pin = mesh(new THREE.SphereGeometry(radius * 0.022, 10, 10), glow('#f3e6c4', 1.5), 0, 0, 0, group)
-    pin.position.copy(latLonToVec(v.lat, v.lon, radius * 1.015))
+  // only places too small to read as a shape get a dot
+  for (const v of travel.visited.filter((v) => v.dot)) {
+    const pin = mesh(new THREE.SphereGeometry(radius * (v.note ? 0.02 : 0.011), 10, 10), glow('#f3e6c4', 1.4), 0, 0, 0, group)
+    pin.position.copy(latLonToVec(v.lat, v.lon, radius * 1.008))
+  }
+  // a ping: a ring that opens on the surface and fades
+  const ringShape = new THREE.RingGeometry(radius * 0.034, radius * 0.046, 40)
+  const rings = []
+  function ping(v) {
+    const ring = new THREE.Mesh(ringShape, new THREE.MeshBasicMaterial({ color: '#bfe8ff', transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }))
+    ring.position.copy(latLonToVec(v.lat, v.lon, radius * 1.022))
+    ring.lookAt(ring.position.clone().multiplyScalar(2))
+    // lookAt works in world space, so set it before joining the turning globe
+    group.add(ring)
+    rings.push({ ring, age: 0 })
+  }
+  function update(dt) {
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i]
+      r.age += dt
+      const k = r.age / 1.5
+      r.ring.scale.setScalar(1 + k * 3.2)
+      r.ring.material.opacity = Math.max(0, 1 - k)
+      if (k >= 1) {
+        group.remove(r.ring)
+        r.ring.material.dispose()
+        rings.splice(i, 1)
+      }
+    }
   }
 
   // Map data is large, so a coarse map arrives when the browser is idle,
@@ -77,8 +103,12 @@ export function createGlobe(radius) {
     group,
     ball,
     detail,
+    ping,
+    update,
     countryAt(uv) {
       const point = [uv.x * 360 - 180, uv.y * 180 - 90]
+      const small = travel.visited.find((v) => v.dot && Math.hypot((v.lon - point[0]) * Math.cos((v.lat * Math.PI) / 180), v.lat - point[1]) < 1.6)
+      if (small) return small.key
       return countries.find((c) => geoContains(c, point))?.properties.name ?? null
     },
     select(name) {

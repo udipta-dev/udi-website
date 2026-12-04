@@ -2,7 +2,7 @@
 import { profile, projects, career, education, talks, travel, extras } from './content.js'
 import { schematicSVG, stepsHTML, legendHTML, aiSummary } from './schematic.js'
 import { aboutHTML } from './about.js'
-import { workHTML } from './work.js'
+import { careerHTML } from './work.js'
 
 export const project = (id) => projects.find((p) => p.id === id)
 
@@ -33,9 +33,12 @@ const talkList = () =>
     .join('')}</ul>`
 
 const countryList = () =>
-  `<ul class="countries">${travel.visited
-    .map((v) => `<li><button data-country="${v.name}" aria-pressed="false"><strong>${v.name}</strong><span>${v.note}</span></button></li>`)
-    .join('')}</ul>`
+  [...new Set(travel.visited.map((v) => v.region))]
+    .map((region) => `<h3 class="region">${region}</h3><ul class="countries">${travel.visited
+      .filter((v) => v.region === region)
+      .map((v) => `<li${v.note ? ' class="wide"' : ''}><button data-country="${v.key}" aria-pressed="false"><strong>${v.name}</strong>${v.note ? `<span>${v.note}</span>` : ''}</button></li>`)
+      .join('')}</ul>`)
+    .join('')
 
 const photoGrid = () =>
   `<p>Frames from the road.</p><div class="photos">${Array.from({ length: 6 }, () => '<div></div>').join('')}</div><p class="todo">Gallery opening soon.</p>`
@@ -54,10 +57,10 @@ export function panelHTML(id) {
       <nav class="pager"><a href="#${prev.id}">← ${prev.title}</a><a href="#${next.id}">${next.title} →</a></nav>`
   }
   const views = {
-    travel: () => `<p class="kicker">The globe</p><h2>${travel.total} countries</h2><p>Drag to spin it. Tap a lit country.</p>${countryList()}`,
+    travel: () => `<p class="kicker">The globe</p><h2>${travel.total} countries</h2><p>And ${travel.also}. Drag to spin it, or tap a shaded country.</p><div class="ping-bar"><button id="ping" class="cta">Ping them all</button><span id="ping-now" aria-live="polite"></span></div>${countryList()}`,
     photos: () => `<p class="kicker">The camera shelf</p><h2>Photography</h2>${photoGrid()}`,
     talks: () => `<p class="kicker">On stage</p><h2>Talks</h2>${talkList()}`,
-    study: () => `<p class="kicker">The small frame</p><h2>Education</h2>${timeline(education)}<p><a href="#work">See the whole career →</a></p>`,
+    study: () => `<p class="kicker">The small frame</p><h2>Education</h2>${timeline(education)}<p><a href="#career">See the whole career →</a></p>`,
     contact: () => `<p class="kicker">Pull up a chair</p><h2>Say hello</h2>${hello()}`,
   }
   return views[id]?.() ?? ''
@@ -73,12 +76,11 @@ export function plainHTML() {
   <header class="plain-head"><a href="#plain" class="brand">${profile.name}</a><a class="cta ghost" href="#">Back to the room</a></header>
   <main>
     <section class="hero">${aboutHTML()}</section>
-    <section>${workHTML({ road: false })}</section>
+    <section>${careerHTML()}</section>
     <section><h2>Projects</h2>${projects
       .map((p) => `<article>${p.icon ? `<img class="mark" src="${p.icon}" alt="">` : ''}<p class="kicker">${p.tag}</p><h3>${p.title}</h3><p>${p.blurb}</p>${proof(p)}${stack(p)}${p.shot ? `<img class="shot" src="${p.shot}" alt="${p.title}" loading="lazy">` : ''}${legendHTML()}<div class="scroll">${schematicSVG(p)}</div>${stepsHTML(p)}<p class="built">${p.built}</p>${actions(p, true)}</article>`)
       .join('')}</section>
     <section><h2>More builds</h2><div class="cards">${extraCards()}</div></section>
-    <section><h2>Career in detail</h2>${timeline(career)}</section>
     <section><h2>Photography</h2>${photoGrid()}</section>
   </main>`
 }

@@ -450,6 +450,13 @@ export async function buildRoom(scene, renderer, onProgress) {
       for (const b of boats) b.light.position.x = ((((t * b.speed) / 14 + b.offset) % 1) + 1) % 1 * 30 - 15
 
       if (spin.idle && open !== 'travel' && !calm) spin.y += dt * (0.06 + h('travel') * 1.2)
+      if (spin.to) {
+        // turn the short way round to the chosen place
+        const k = calm ? 1 : Math.min(1, dt * 7)
+        spin.y += Math.atan2(Math.sin(spin.to.y - spin.y), Math.cos(spin.to.y - spin.y)) * k
+        spin.x += (spin.to.x - spin.x) * k
+      }
+      globe.update(dt)
       globe.group.rotation.set(spin.x, spin.y, 0, 'XYZ')
 
       if (!calm) {
