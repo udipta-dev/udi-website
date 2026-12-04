@@ -187,12 +187,34 @@ viewer.addEventListener('click', (e) => {
 })
 
 /* ---------- where the camera wants to be ---------- */
+function showSound(on) {
+  const b = $('#sound')
+  b.setAttribute('aria-pressed', on)
+  b.setAttribute('aria-label', on ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on')
+}
+
+// the whole display, wherever the browser allows it (iPhones do not for web pages)
+const fill = $('#fill')
+fill.hidden = !document.fullscreenEnabled
+fill.addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  else document.documentElement.requestFullscreen().catch(() => {})
+})
+let globeAskedForDisplay = false
+
 function setFull(on, redraw = true) {
   state.full = on
   state.globeZoom = on && screen.sheet ? 1.4 : 1
   // on a computer, ask the browser for the whole display too (iPhones have no such thing for pages)
-  if (redraw && on && !screen.sheet) document.documentElement.requestFullscreen?.().catch(() => {})
-  if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+  if (redraw && on && !screen.sheet && !document.fullscreenElement) {
+    globeAskedForDisplay = true
+    document.documentElement.requestFullscreen?.().catch(() => {})
+  }
+  // only hand the display back if it was the globe that took it
+  if (!on && globeAskedForDisplay) {
+    globeAskedForDisplay = false
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+  }
   const b = $('#globefull')
   b.textContent = on ? 'Exit full screen' : 'Full screen ⤢'
   b.setAttribute('aria-pressed', on)
@@ -202,7 +224,13 @@ function setFull(on, redraw = true) {
 $('#globefull').addEventListener('click', () => setFull(!state.full))
 // leaving with Escape or the browser's own control puts the page back too
 document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement && state.full && !screen.sheet) setFull(false)
+  const whole = Boolean(document.fullscreenElement)
+  fill.setAttribute('aria-pressed', whole)
+  fill.setAttribute('aria-label', whole ? 'Leave full screen' : 'Full screen')
+  if (!whole) {
+    globeAskedForDisplay = false
+    if (state.full && !screen.sheet) setFull(false)
+  }
 })
 
 // On a phone the game is all globe: it fills the space above the photo. Pinching goes closer.
@@ -710,8 +738,7 @@ $('#sound').addEventListener('click', (e) => {
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'
   if (e.currentTarget.dataset.started) toggleSound()
   e.currentTarget.dataset.started = '1'
-  e.currentTarget.setAttribute('aria-pressed', on)
-  e.currentTarget.textContent = on ? 'Sound on' : 'Sound off'
+  showSound(on)
 })
 
 function enter(withSound) {
@@ -722,10 +749,8 @@ function enter(withSound) {
   if (screen.w < screen.h && !reduced && !location.hash) state.nudge = clock()
   if (withSound) {
     startSound()
-    const b = $('#sound')
-    b.dataset.started = '1'
-    b.setAttribute('aria-pressed', 'true')
-    b.textContent = 'Sound on'
+    $('#sound').dataset.started = '1'
+    showSound(true)
   }
 }
 $('#enter').addEventListener('click', () => enter(true))

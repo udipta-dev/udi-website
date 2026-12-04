@@ -49,8 +49,17 @@ body.viewing #hotspots, body:not(.entered) #hotspots { display: none; }
 #stage.pointing #room { cursor: pointer; }
 #room { cursor: grab; }
 
-#sound { position: absolute; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); cursor: pointer; }
-body.viewing #sound { display: none; }
+#sound, #fill { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); }
+#sound { left: 16px; }
+#fill { right: 16px; }
+.iconbtn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--glass); border: 1px solid var(--line); color: var(--ink); cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.iconbtn[hidden] { display: none; }
+.iconbtn:hover { border-color: var(--warm); }
+.iconbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.iconbtn path[fill] { stroke: none; }
+.iconbtn[aria-pressed='false'] .on, .iconbtn[aria-pressed='true'] .off { display: none; }
+#sound[aria-pressed='false'] { color: #8f9dbd; }
+body.viewing #sound, body.viewing #fill, body:not(.entered) #fill { display: none; }
 
 #top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 16px; padding: max(12px, env(safe-area-inset-top)) 16px 20px; background: linear-gradient(rgba(5, 8, 18, 0.78), transparent); }
 #top { pointer-events: none; } /* only its links catch taps; the sky behind stays touchable */
@@ -154,7 +163,7 @@ body.diagram.sheet #expand { right: 12px; bottom: calc(var(--panel) + 10px); }
 @media (max-width: 980px) {
   #nav { display: none; }
   #rail { display: flex; }
-  #sound { bottom: 82px; }
+  #sound, #fill { bottom: 82px; }
 }
 
 /* the globe, full screen */
