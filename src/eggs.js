@@ -2,12 +2,21 @@
 import './eggs.css'
 import photos from './photos.json'
 
-const TOTAL = 5
+// name when found, a nudge while it is not
+const EGGS = {
+  sands: ['Fireworks over the bay', 'Look out of the window'],
+  plane: ['Now boarding', 'Something flies past'],
+  print: ['Instant print', 'A camera likes attention'],
+  cards: ['A hero from 18 Days', 'Keep after the deck'],
+  orbit: ['Orbit mode', 'Hold the world, or type my handle'],
+}
+const TOTAL = Object.keys(EGGS).length
+const SHAPE = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1C5.4 1 1.5 9 1.5 14.4 1.5 19.7 5.3 23 10 23s8.5-3.3 8.5-8.6C18.5 9 14.6 1 10 1z"/></svg>'
 const STORE = 'eggs-found'
 const HEROES = [['arjuna', 'Arjuna'], ['karna', 'Karna'], ['bhima', 'Bhima'], ['abhimanyu', 'Abhimanyu'], ['bhishma', 'Bhishma']]
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
-export function createEggs(stage, { play, openPhoto }) {
+export function createEggs(stage, { play, openPhoto, instagram }) {
   let found = new Set()
   try {
     found = new Set(JSON.parse(localStorage.getItem(STORE) || '[]'))
@@ -18,21 +27,33 @@ export function createEggs(stage, { play, openPhoto }) {
     el.innerHTML = html.trim()
     return el.firstChild
   }
-  const chip = make('<div id="egg-chip" role="status" hidden></div>')
+  // a small egg and a count; tap it for the list
+  const chip = make(`<button id="egg-chip" aria-expanded="false" hidden>${SHAPE}<b></b></button>`)
   stage.append(chip)
+  let pop
+  const close = () => {
+    pop?.remove()
+    pop = null
+    chip.setAttribute('aria-expanded', false)
+  }
+  function open() {
+    pop = make(`<div id="egg-pop" role="dialog" aria-label="Easter eggs"><button class="egg-x" aria-label="Close">×</button><h4>${found.size} of ${TOTAL} found</h4>
+      <ul>${Object.entries(EGGS).map(([id, [name, hint]]) => `<li class="${found.has(id) ? 'got' : ''}">${SHAPE}<span>${found.has(id) ? name : hint}</span></li>`).join('')}</ul>
+      ${found.has('orbit') ? `<a href="${instagram}" target="_blank" rel="noopener">@thelandloper_ ↗</a>` : ''}</div>`)
+    pop.querySelector('.egg-x').addEventListener('click', close)
+    stage.append(pop)
+    chip.setAttribute('aria-expanded', true)
+  }
+  chip.addEventListener('click', () => (pop ? close() : open()))
+  addEventListener('pointerdown', (e) => {
+    if (pop && !pop.contains(e.target) && !chip.contains(e.target)) close()
+  })
   const count = () => {
     chip.hidden = !found.size
-    chip.textContent = found.size >= TOTAL ? `All ${TOTAL} eggs found` : `Eggs found ${found.size} of ${TOTAL}`
+    chip.querySelector('b').textContent = `${found.size}/${TOTAL}`
+    chip.setAttribute('aria-label', `Easter eggs: ${found.size} of ${TOTAL} found`)
   }
   count()
-
-  let said
-  function toast(html, ms = 4200) {
-    said?.remove()
-    const el = (said = make(`<div class="egg-toast">${html}</div>`))
-    stage.append(el)
-    setTimeout(() => el.remove(), ms)
-  }
 
   function mark(name) {
     if (found.has(name)) return
@@ -78,5 +99,13 @@ export function createEggs(stage, { play, openPhoto }) {
     setTimeout(() => el.classList.add('open'), 30)
   }
 
-  return { mark, toast, print, cards, clear: () => stage.querySelectorAll('.egg-fan, .egg-print').forEach((n) => n.remove()) }
+  return {
+    mark,
+    print,
+    cards,
+    clear() {
+      close()
+      stage.querySelectorAll('.egg-fan, .egg-print').forEach((n) => n.remove())
+    },
+  }
 }

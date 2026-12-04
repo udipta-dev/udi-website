@@ -47,7 +47,7 @@ $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
   .join('')
 plain.innerHTML = plainHTML()
-const eggs = createEggs($('#stage'), { play, openPhoto: (photo) => openViewer({ photo }) })
+const eggs = createEggs($('#stage'), { play, openPhoto: (photo) => openViewer({ photo }), instagram: profile.links.find((l) => l.label === 'Instagram').url })
 const game = createGame(panelBody, {
   play,
   // keep the globe still while someone aims
@@ -93,8 +93,8 @@ function measure() {
   screen.panel = screen.sheet ? Math.round(screen.h * (state.tall ? 0.82 : low ? 0.34 : guessing ? 0.57 : 0.5)) : Math.round(clamp(screen.w * 0.34, 320, 440))
   document.body.classList.toggle('sheet', screen.sheet)
   // full screen globe: the panel steps aside, keeping only the photo while a game is on
-  const full = state.full && screen.sheet && state.open === 'travel'
-  if (full) screen.panel = guessing ? 196 : 0
+  const full = state.full && state.open === 'travel'
+  if (full) screen.panel = screen.sheet && guessing ? 196 : 0
   document.body.classList.toggle('full', full)
   document.documentElement.style.setProperty('--panel', `${screen.panel}px`)
   renderer?.setSize(screen.w, screen.h)
@@ -189,7 +189,10 @@ viewer.addEventListener('click', (e) => {
 /* ---------- where the camera wants to be ---------- */
 function setFull(on, redraw = true) {
   state.full = on
-  state.globeZoom = on ? 1.4 : 1
+  state.globeZoom = on && screen.sheet ? 1.4 : 1
+  // on a computer, ask the browser for the whole display too (iPhones have no such thing for pages)
+  if (redraw && on && !screen.sheet) document.documentElement.requestFullscreen?.().catch(() => {})
+  if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
   const b = $('#globefull')
   b.textContent = on ? 'Exit full screen' : 'Full screen ⤢'
   b.setAttribute('aria-pressed', on)
@@ -197,14 +200,19 @@ function setFull(on, redraw = true) {
   else document.body.classList.remove('full')
 }
 $('#globefull').addEventListener('click', () => setFull(!state.full))
+// leaving with Escape or the browser's own control puts the page back too
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && state.full && !screen.sheet) setFull(false)
+})
 
 // On a phone the game is all globe: it fills the space above the photo. Pinching goes closer.
 function globeShot() {
   const { center, r } = room.layout.globe
-  const close = screen.sheet && (state.guessing || state.full)
-  const area = close ? { x: 0, y: 6, w: screen.w, h: screen.h - screen.panel - 6 } : freeArea()
-  const shot = screen.sheet
-    ? rig.object(screen, area, { center, size: [r * 2, r * 2] }, [0.05, 0.08, 1], close ? 0.6 : 0.72)
+  const close = state.full || (screen.sheet && state.guessing)
+  const card = state.full && state.guessing && !screen.sheet ? 372 : 0 // the photo floats bottom left
+  const area = close ? { x: card, y: 6, w: screen.w - card, h: screen.h - screen.panel - 12 } : freeArea()
+  const shot = screen.sheet || state.full
+    ? rig.object(screen, area, { center, size: [r * 2, r * 2] }, [0.05, 0.08, 1], !close ? 0.72 : screen.sheet ? 0.6 : 0.7)
     : rig.object(screen, area, room.layout.hotspots.travel, ANGLES.travel.slice(0, 3))
   shot.f *= state.globeZoom
   return shot
@@ -436,7 +444,6 @@ function outThere(e) {
   if (what === 'sands') {
     eggs.mark('sands')
     room.city.party()
-    eggs.toast('Fireworks over the bay')
     play('draw')
   }
   if (what === 'plane') {
@@ -444,7 +451,6 @@ function outThere(e) {
     const v = places[Math.floor(Math.random() * places.length)]
     eggs.mark('plane')
     go('travel')
-    eggs.toast(`Now boarding: <strong>${v.name}</strong>`)
     setTimeout(() => {
       if (state.open !== 'travel' || game.active) return
       pickCountry(v.key)
@@ -461,7 +467,6 @@ function orbit() {
     if (state.open !== 'travel' || game.active) return
     stopPing()
     startPing()
-    eggs.toast(`Orbit mode <a href="${profile.links.find((l) => l.label === 'Instagram').url}" target="_blank" rel="noopener">@thelandloper_ ↗</a>`, 9000)
   }, 1300)
 }
 let typed = ''
@@ -605,7 +610,7 @@ addEventListener('pointermove', (e) => {
     room.spin.rest = 3
     stopPing()
     // the bigger the globe on screen, the less each pixel of drag should turn it
-    const grip = 1 / (state.globeZoom * (state.guessing && screen.sheet ? 1.6 : 1))
+    const grip = 1 / (state.globeZoom * ((state.guessing && screen.sheet) || state.full ? 1.6 : 1))
     room.spin.y = drag.spinY + dx * 0.007 * grip
     room.spin.x = clamp(drag.spinX + dy * 0.006 * grip, -1.2, 1.2)
   } else if (!state.open) {
@@ -652,6 +657,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') return turnPhoto(e.key === 'ArrowLeft' ? -1 : 1)
   if (e.key !== 'Escape') return
   if (!viewer.hidden) return closeViewer()
+  if (state.full) return setFull(false)
   stopTour()
   if (state.open || location.hash === '#plain') go('')
 })
