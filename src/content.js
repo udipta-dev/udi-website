@@ -6,7 +6,7 @@ export const profile = {
   line: 'I build AI products, and I get them into the market.',
   place: 'Singapore',
   intro:
-    'Two sides of the same job. At Adobe I help distribute AI products to enterprises, as an Expert Solution Consultant for Experience Platform and GenStudio. On my own I build them, end to end. 16+ years in ad and marketing technology, and co-founder of the streaming platform NK BigStar.',
+    'Two sides of the same job. At Adobe I help distribute AI products to enterprises, as an Expert Solution Consultant on Experience Platform, agentic AI with CX Enterprise Coworker and generative AI with Firefly. On my own I build them, end to end. 16+ years in ad and marketing technology, and co-founder of the streaming platform NK BigStar.',
   links: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/udiptab' },
     { label: 'Instagram', url: 'https://www.instagram.com/thelandloper_' },
@@ -248,7 +248,7 @@ export const education = [
 ]
 
 export const career = [
-  { when: '2025 to now', role: 'Expert Solution Consultant', org: 'Adobe', note: 'Experience Platform and GenStudio, enterprise solution design. Previously Senior Specialist for Firefly Enterprise: generative AI creative automation.' },
+  { when: '2025 to now', role: 'Expert Solution Consultant', org: 'Adobe', note: 'Experience Platform, agentic AI with CX Enterprise Coworker, and generative AI with Firefly. Joined as Senior Specialist, Firefly Enterprise.' },
   { when: '2024 to 2025', role: 'Chief Marketing Officer', org: 'Thravos.io', note: 'Generative AI workflows, 86,000+ community members.' },
   { when: '2024', role: 'Chief Marketing Officer', org: 'Bowled.io', note: 'Unified customer profiles for 500K monthly active users.' },
   { when: '2021 to 2024', role: 'Data Cloud Sales Specialist', org: 'Salesforce', note: 'Top 10 in APAC for AI and Data Cloud.' },
@@ -264,18 +264,19 @@ export const work = {
   title: 'Career',
   tag: 'Career · Adobe, Singapore',
   line: 'What I do now',
-  intro: 'Expert Solution Consultant at Adobe. I help enterprises put AI to work across Experience Platform and GenStudio: discovery, solution design, demos and proofs of concept, through to activation.',
+  intro: 'Expert Solution Consultant at Adobe. I help enterprises put AI to work: Experience Platform, agentic AI with CX Enterprise Coworker, and generative AI with Firefly, from discovery through to activation.',
   nodes: [
     n('find', 0, 0, 'ui', 'Discovery', 'goals and data', 'Technical discovery with enterprise teams: data flows, marketing stack, measurement and goals.'),
     n('prove', 0, 2, 'ui', 'Demos, PoCs', 'prove it first', 'Working demos and proofs of concept, and enablement for customer and internal teams.'),
     n('design', 1, 1, 'code', 'Architecture', 'platform fit', 'The solution designed across Adobe Experience Platform.'),
-    n('data', 2, 0, 'data', 'Data, identity', 'unified profiles', 'Schemas, datasets and identity resolution, so every customer is one profile.'),
-    n('firefly', 2, 2, 'ai', 'Firefly APIs', 'creative at scale', 'API-based creative automation with Firefly Services for the content supply chain.'),
+    n('data', 2, 0, 'data', 'Data, identity', 'AEP profiles', 'Experience Platform: schemas, datasets and identity resolution, so every customer is one profile.'),
+    n('agent', 2, 1, 'agent', 'CX Coworker', 'agentic AI', 'Agentic AI with Adobe CX Enterprise Coworker: agents that work towards a goal across data, content and journeys.'),
+    n('firefly', 2, 2, 'ai', 'Firefly', 'generative AI', 'Generative AI with Firefly, including API-based creative automation for the content supply chain.'),
     n('journey', 3, 0, 'code', 'Journeys', 'who and when', 'Audience segmentation and journeys built in Journey Optimizer.'),
-    n('studio', 3, 2, 'ai', 'GenStudio', 'gen-AI content', 'Generative AI content production in GenStudio, connected to campaigns.'),
     n('live', 3, 1, 'ui', 'Activation', 'live, measured', 'Campaigns go live, tracking and measurement get fixed, and field feedback goes to product teams.'),
+    n('content', 3, 2, 'code', 'Content', 'made at scale', 'On-brand creative variations produced for each audience and channel.'),
   ],
-  edges: [['find', 'design'], ['prove', 'design'], ['design', 'data'], ['design', 'firefly'], ['data', 'journey'], ['firefly', 'studio'], ['journey', 'live'], ['studio', 'live']],
+  edges: [['find', 'design'], ['prove', 'design'], ['design', 'data'], ['design', 'agent'], ['design', 'firefly'], ['data', 'journey'], ['data', 'agent'], ['journey', 'live'], ['agent', 'live'], ['firefly', 'content'], ['content', 'live']],
 }
 
 export const talks = [

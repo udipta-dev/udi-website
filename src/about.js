@@ -19,7 +19,7 @@ const sides = [
   {
     verb: 'Distribute',
     line: 'Getting AI into the market, from enterprise rooms to consumer apps.',
-    items: ['Enterprise AI solutions at Adobe', 'Firefly generative AI for enterprises', 'Top 10 in APAC for AI and Data Cloud at Salesforce', 'Ad platform grown from 3 to 42 clients', 'Streaming app growth at NK BigStar'],
+    items: ['Agentic AI and Experience Platform at Adobe', 'Generative AI with Firefly for enterprises', 'Top 10 in APAC for AI and Data Cloud at Salesforce', 'Ad platform grown from 3 to 42 clients', 'Streaming app growth at NK BigStar'],
   },
 ]
 

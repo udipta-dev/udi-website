@@ -36,7 +36,7 @@ const person = {
   worksFor: { '@type': 'Organization', name: 'Adobe' },
   homeLocation: { '@type': 'Place', name: 'Singapore' },
   alumniOf: education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.org.split(',')[0] })),
-  knowsAbout: ['Artificial intelligence', 'AI agents', 'Generative AI', 'AI product distribution', 'Marketing technology', 'Customer data platforms', 'Solution consulting'],
+  knowsAbout: ['Artificial intelligence', 'AI agents', 'Agentic AI', 'Generative AI', 'Adobe Experience Platform', 'Adobe Firefly', 'Adobe CX Enterprise Coworker', 'AI product distribution', 'Marketing technology', 'Customer data platforms', 'Solution consulting'],
   sameAs: ['https://www.linkedin.com/in/udiptab', 'https://www.instagram.com/thelandloper_', 'https://github.com/udipta-dev', 'https://gitnation.com/person/udipta_basumatari'],
 }
 
@@ -74,8 +74,8 @@ const footer = `<footer class="site-foot"><p>${profile.name} · ${profile.place}
 // Plain questions and plain answers, for answer engines and for people in a hurry.
 const names = (list) => list.map((p) => p.title).join(', ')
 export const faq = [
-  ['Who is Udipta Basumatari?', `${profile.name} is based in ${profile.place}, builds AI products and gets them into the market. Udipta is an Expert Solution Consultant at Adobe, working on Experience Platform and GenStudio, and a co-founder of the streaming platform NK BigStar.`],
-  ['What does Udipta Basumatari do at work?', `${profile.name} is an Expert Solution Consultant at Adobe in Singapore, helping enterprises put AI to work across Experience Platform and GenStudio: discovery, solution design, demos and proofs of concept, through to activation.`],
+  ['Who is Udipta Basumatari?', `${profile.name} is based in ${profile.place}, builds AI products and gets them into the market. Udipta is an Expert Solution Consultant at Adobe, working on Experience Platform, agentic AI and Firefly, and a co-founder of the streaming platform NK BigStar.`],
+  ['What does Udipta Basumatari do at work?', `${profile.name} is an Expert Solution Consultant at Adobe in Singapore, helping enterprises put AI to work: Experience Platform, agentic AI with CX Enterprise Coworker, and generative AI with Firefly, from discovery through to activation.`],
   ['What has Udipta Basumatari built?', `Key work: ${names(projects.filter((p) => p.key))}. Also: ${names(projects.filter((p) => !p.key && p.id !== 'chain'))}.`],
   ['What does Udipta Basumatari do with AI?', 'Builds products with AI inside them, directs teams of AI coding agents to ship them, and helps enterprises adopt AI products through Adobe.'],
   ['Where has Udipta Basumatari spoken?', talks.map((t) => `${t.event}${t.year ? ` (${t.year})` : ''}`).join('; ') + '.'],
