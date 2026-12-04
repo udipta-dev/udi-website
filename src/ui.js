@@ -3,6 +3,7 @@ import { profile, projects, career, education, talks, travel, extras } from './c
 import { schematicSVG, stepsHTML, legendHTML, aiSummary } from './schematic.js'
 import { aboutHTML } from './about.js'
 import { careerHTML } from './work.js'
+import { galleryHTML } from './gallery.js'
 
 export const project = (id) => projects.find((p) => p.id === id)
 
@@ -40,9 +41,6 @@ const countryList = () =>
       .join('')}</ul>`)
     .join('')
 
-const photoGrid = () =>
-  `<p>Frames from the road.</p><div class="photos">${Array.from({ length: 6 }, () => '<div></div>').join('')}</div><p class="todo">Gallery opening soon.</p>`
-
 const hello = () => `<p>Building something with AI, or trying to get it into the market? Say hello.</p><p class="links">${profile.links.map(link).join(' ')}</p>`
 
 export function panelHTML(id) {
@@ -58,10 +56,9 @@ export function panelHTML(id) {
   }
   const views = {
     travel: () => `<p class="kicker">The globe</p><h2>${travel.total} countries</h2><p>And ${travel.also}. Drag to spin it, or tap a shaded country.</p><div class="ping-bar"><button id="ping" class="cta">Ping them all</button><span id="ping-now" aria-live="polite"></span></div>${countryList()}`,
-    photos: () => `<p class="kicker">The camera shelf</p><h2>Photography</h2>${photoGrid()}`,
     talks: () => `<p class="kicker">On stage</p><h2>Talks</h2>${talkList()}`,
     study: () => `<p class="kicker">The small frame</p><h2>Education</h2>${timeline(education)}<p><a href="#career">See the whole career →</a></p>`,
-    contact: () => `<p class="kicker">Pull up a chair</p><h2>Say hello</h2>${hello()}`,
+    contact: () => `<p class="kicker">The note on the wall</p><h2>Say hello</h2>${hello()}`,
   }
   return views[id]?.() ?? ''
 }
@@ -81,6 +78,6 @@ export function plainHTML() {
       .map((p) => `<article>${p.icon ? `<img class="mark" src="${p.icon}" alt="">` : ''}<p class="kicker">${p.tag}</p><h3>${p.title}</h3><p>${p.blurb}</p>${proof(p)}${stack(p)}${p.shot ? `<img class="shot" src="${p.shot}" alt="${p.title}" loading="lazy">` : ''}${legendHTML()}<div class="scroll">${schematicSVG(p)}</div>${stepsHTML(p)}<p class="built">${p.built}</p>${actions(p, true)}</article>`)
       .join('')}</section>
     <section><h2>More builds</h2><div class="cards">${extraCards()}</div></section>
-    <section><h2>Photography</h2>${photoGrid()}</section>
+    <section>${galleryHTML()}</section>
   </main>`
 }

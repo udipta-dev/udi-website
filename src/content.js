@@ -9,6 +9,7 @@ export const profile = {
     'Two sides of the same job. At Adobe I help distribute AI products to enterprises, as an Expert Solution Consultant for Experience Platform and GenStudio. On my own I build them, end to end. 16+ years in ad and marketing technology, and co-founder of the streaming platform NK BigStar.',
   links: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/udiptab' },
+    { label: 'Instagram', url: 'https://www.instagram.com/thelandloper_' },
   ],
 }
 
@@ -376,13 +377,13 @@ export const spots = [
   { id: 'btc', label: 'BTC Indicators and rank-radar', object: 'Side screen' },
   { id: 'chain', label: 'Off the record', object: 'Sealed cube' },
   { id: 'nexus', label: 'Project Nexus', object: 'Node sculpture' },
-  { id: 'mind', label: 'Mind Decoded', object: 'Film machine and script book' },
+  { id: 'mind', label: 'Mind Decoded', object: 'Film machine' },
   { id: 'travel', label: '66 countries', object: 'Globe' },
   { id: 'photos', label: 'Photography', object: 'Camera' },
   { id: 'talks', label: 'Talks', object: 'Microphone' },
   { id: 'career', label: 'Career', object: 'Framed timeline' },
   { id: 'about', label: 'About me', object: 'My portrait' },
-  { id: 'contact', label: 'Say hello', object: 'The drink' },
+  { id: 'contact', label: 'Say hello', object: 'Note under my portrait' },
   { id: 'sound', label: 'Rain on or off', object: 'Speaker puck' },
   { id: 'tour', label: 'Sit down for a tour', object: 'The chair' },
   { id: 'plain', label: 'Lights on: plain site', object: 'Light switch' },

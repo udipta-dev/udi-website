@@ -34,7 +34,9 @@ for ob, atlas, group in PARTS:
 bounds["travel"][1].z = max(bounds["travel"][1].z, GZ + GR)
 bounds["travel"][0].x = min(bounds["travel"][0].x, GX - GR)
 bounds["chain"][1].z = DESK + 0.008 + CUBE
-bounds["contact"][1].z = DESK + 0.125  # the glass is drawn live
+bounds["contact"][1].z = NOTE[3]  # the hologram is drawn live
+bounds["contact"][0].x = min(bounds["contact"][0].x, NOTE[0])
+bounds["contact"][1].x = max(bounds["contact"][1].x, NOTE[1])
 
 hotspots = {}
 for key, (lo, hi) in bounds.items():
@@ -55,7 +57,7 @@ layout = {
                  "flyer": {"center": to_web((X(1618, 29.9), 29.9, Z(298, 29.9))), "r": 50 * 29.9 / F}},
     "globe": {"center": to_web((GX, TD, GZ)), "r": round(GR, 4)},
     "cube": {"center": to_web((QX, CD, DESK + 0.008 + CUBE / 2)), "size": CUBE, "core": to_web(core_c)},
-    "tumbler": {"foot": to_web((X(1420, GD), GD, DESK + 0.014))},
+    "note": {"center": to_web(((NOTE[0] + NOTE[1]) / 2, HD - 0.01, (NOTE[2] + NOTE[3]) / 2)), "w": round(NOTE[1] - NOTE[0], 4), "h": round(NOTE[3] - NOTE[2], 4)},
     "lamp": {"bulb": to_web((LX, LD, 1.095))},
     "window": {"z": -3.085, "x0": round(X(368, 3.085), 4), "x1": 2.38, "y0": round(Z(627, 3.085), 4), "y1": 2.5},
     "needle": {"pivot": to_web((AX, AD - 0.005, AZ + 0.006))},

@@ -332,23 +332,46 @@ export async function buildRoom(scene, renderer, onProgress) {
   pool(layout.cube.center[0], 0.766, layout.cube.center[2] + 0.1, 0.5, '#3d9bff', 0.07)
   pool(layout.lamp.bulb[0] - 0.05, 0.766, layout.lamp.bulb[2] + 0.17, 1.0, '#ffd3a4', 0.15)
 
-  const tumbler = new THREE.Group()
-  tumbler.position.copy(v3(layout.tumbler.foot))
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.05, 0.105, 40, 1, true), clearGlass('#dfeaff', 0.2))
-  wall.position.y = 0.0525
-  const whisky = new THREE.Mesh(new THREE.CylinderGeometry(0.0505, 0.0475, 0.036, 40), new THREE.MeshStandardMaterial({ color: '#a8560c', emissive: '#4a2104', roughness: 0.08, transparent: true, opacity: 0.72, depthWrite: false }))
-  const ice = [[-0.014, 0.043, 0.006, 0.5], [0.017, 0.038, -0.01, 1.3]].map(([x, y, z, turn]) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.027, 0.027, 0.027), new THREE.MeshStandardMaterial({ color: '#e8f4ff', roughness: 0.12, transparent: true, opacity: 0.45 }))
-    m.position.set(x, y, z)
-    m.rotation.set(turn * 0.4, turn, turn * 0.2)
-    return m
+  // the hello note: a pane of light thrown up from a lens under the portrait
+  const noteArt = canvasTexture(520, 372, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, w, h)
+    g.addColorStop(0, 'rgba(120,200,255,0.34)')
+    g.addColorStop(1, 'rgba(40,90,200,0.16)')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.roundRect(8, 8, w - 16, h - 16, 30)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(190,230,255,0.07)'
+    for (let y = 14; y < h - 14; y += 9) ctx.fillRect(14, y, w - 28, 2)
+    ctx.strokeStyle = '#cdeaff'
+    ctx.lineWidth = 7
+    for (const [x, y, dx, dy] of [[14, 14, 1, 1], [w - 14, 14, -1, 1], [14, h - 14, 1, -1], [w - 14, h - 14, -1, -1]]) {
+      ctx.beginPath()
+      ctx.moveTo(x, y + dy * 62)
+      ctx.lineTo(x, y + dy * 18)
+      ctx.quadraticCurveTo(x, y, x + dx * 18, y)
+      ctx.lineTo(x + dx * 62, y)
+      ctx.stroke()
+    }
+    ctx.textAlign = 'center'
+    ctx.shadowColor = 'rgba(150,215,255,0.95)'
+    ctx.shadowBlur = 24
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `700 168px ${SANS}`
+    ctx.fillText('Hi \u{1F44B}', w / 2, 208)
+    ctx.shadowBlur = 10
+    ctx.fillStyle = '#d6efff'
+    ctx.font = `500 46px ${MONO}`
+    ctx.fillText('say hello \u2192', w / 2, 304)
   })
-  whisky.position.y = 0.032
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.0012, 8, 48), new THREE.MeshBasicMaterial({ color: '#cfe0ff', transparent: true, opacity: 0.55 }))
-  rim.rotation.x = Math.PI / 2
-  rim.position.y = 0.105
-  tumbler.add(...ice, whisky, wall, rim)
-  scene.add(tumbler)
+  const note = new THREE.Mesh(
+    new THREE.PlaneGeometry(layout.note.w, layout.note.h),
+    new THREE.MeshBasicMaterial({ map: noteArt, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
+  )
+  note.position.copy(v3(layout.note.center))
+  scene.add(note)
+  const noteHome = note.position.y
+  const noteGlow = sprite(v3(layout.note.center).add(new THREE.Vector3(0, -layout.note.h * 0.56, 0.012)), '#6fc2ff', 0.2, 0.34)
 
   const lampGlow = sprite(v3(layout.lamp.bulb).add(new THREE.Vector3(0, -0.02, 0.02)), '#ffdcb4', 0.46, 0.26)
   for (let i = 0; i < 7; i++) sprite([-0.93, 1.5, -1.8 - i * 0.16], '#6fb2ff', 0.15, 0.17)
@@ -438,7 +461,6 @@ export async function buildRoom(scene, renderer, onProgress) {
       // the clapperboard snaps shut, again and again, while you look at it
       const snap = h('bigstar') * clamp01(Math.sin(t * 3.4) * 3)
       each('clap', (o) => (o.rotation.z = -0.384 * snap))
-      each('mindbook', (o) => (o.position.y = o.userData.home.y + h('mindbook') * 0.025))
       each('talks', (o) => (o.position.y = o.userData.home.y + h('talks') * 0.018))
 
       const pulse = 0.2 + Math.sin(t * 1.7) * 0.05 + h('chain') * 0.3
@@ -477,6 +499,11 @@ export async function buildRoom(scene, renderer, onProgress) {
         dustGeo.attributes.position.needsUpdate = true
       }
       dust.material.opacity = 0.5 * (1 - dim * 0.8)
+      note.position.y = noteHome + (calm ? 0 : Math.sin(t * 1.3) * 0.004)
+      note.rotation.y = 0.1 + (calm ? 0 : Math.sin(t * 0.6) * 0.07)
+      note.scale.setScalar(1 + h('contact') * 0.07)
+      note.material.opacity = (0.9 + (calm ? 0 : Math.sin(t * 19) * 0.025) + h('contact') * 0.1) * (1 - dim * 0.8)
+      noteGlow.material.opacity = (0.34 + h('contact') * 0.3) * (1 - dim * 0.7)
       shaft.material.opacity = 0.032 * (1 - dim * 0.8) * (1 + h('plain') * 0.9)
       pane.material.opacity = 0.5 * (1 - dim * 0.5)
       if (t - chartAt > 0.1) {

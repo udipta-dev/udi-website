@@ -7,6 +7,7 @@ import './style.css'
 import * as THREE from 'three'
 import { buildRoom } from './room.js'
 import { createRig, clamp } from './camera.js'
+import { photos, lightboxHTML } from './gallery.js'
 import { LAYOUTS, drawSchematic, schematicSVG, stepsHTML, legendHTML } from './schematic.js'
 import { canvasTexture, SANS, MONO } from './util.js'
 import { spots, projects, travel } from './content.js'
@@ -25,7 +26,7 @@ const CLOSE_UP = 1.35 // seconds spent on the object before the camera lifts to 
 // Which side each object is best seen from.
 const ANGLES = {
   index: [0, 0.08, 1], btc: [-0.18, 0.1, 1], travel: [0.22, 0.2, 1], chain: [0.3, 0.32, 1],
-  photos: [0.8, 0.16, 0.62, 1.75], about: [0, 0.015, 1, 1.4], contact: [-0.16, 0.42, 1, 1.6], career: [0, 0.015, 1], mindbook: [0.04, 1, 0.75], plain: [-0.25, 0.12, 1],
+  photos: [0.8, 0.16, 0.62, 1.75], about: [0, 0.015, 1, 1.4], contact: [0, 0.02, 1, 1.5], career: [0, 0.015, 1], plain: [-0.25, 0.12, 1],
   bigstar: [-0.1, 0.36, 1], days: [0.08, 0.42, 1], jobs: [-0.06, 0.34, 1], mind: [0.34, 0.3, 1], nexus: [-0.34, 0.3, 1], talks: [-0.22, 0.34, 1],
 }
 
@@ -34,7 +35,7 @@ const layer = $('#hotspots')
 const panel = $('#panel')
 const panelBody = $('#panel-body')
 const plain = $('#plain')
-const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Browse projects' : id === 'mindbook' ? 'Mind Decoded' : spots.find((s) => s.id === id)?.label ?? project(id)?.title)
+const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Browse projects' : spots.find((s) => s.id === id)?.label ?? project(id)?.title)
 const spotFor = (id) => (id === 'rank' ? 'btc' : id)
 
 /* ---------- navigation ---------- */
@@ -116,26 +117,52 @@ function showSchematic(id, delay) {
 
 /* ---------- full screen diagram ---------- */
 const viewer = $('#viewer')
-function showViewer() {
-  const p = project(state.open)
-  if (!p) return false
-  $('#viewer-body').innerHTML = `<h2>${p.title}</h2>${legendHTML()}<div class="v-diagram">${schematicSVG(p)}</div>${stepsHTML(p)}`
+// What fills the screen: a project's diagram, or one photograph.
+function showViewer(step) {
+  const shot = step?.photo
+  if (shot != null) $('#viewer-body').innerHTML = lightboxHTML(shot)
+  else {
+    const p = project(state.open)
+    if (!p) return false
+    $('#viewer-body').innerHTML = `<h2>${p.title}</h2>${legendHTML()}<div class="v-diagram">${schematicSVG(p)}</div>${stepsHTML(p)}`
+  }
+  viewer.classList.toggle('photo', shot != null)
   viewer.hidden = false
   viewer.scrollTop = 0
   $('#viewer-close').focus({ preventScroll: true })
   return true
 }
 function hideViewer() {
+  if (viewer.hidden) return
   viewer.hidden = true
+  $('#viewer-body').innerHTML = '' // stops a playing video
 }
 // Full screen is its own step in history, so the phone's back gesture closes it.
-function openViewer() {
-  if (showViewer() && !history.state?.viewer) history.pushState({ viewer: true }, '')
+function openViewer(step = {}) {
+  if (showViewer(step) && !history.state?.viewer) history.pushState({ viewer: true, ...step }, '')
 }
 function closeViewer() {
   hideViewer()
   if (history.state?.viewer) history.back()
 }
+function turnPhoto(by) {
+  if (viewer.hidden || history.state?.photo == null) return
+  const photo = (history.state.photo + by + photos.length) % photos.length
+  history.replaceState({ viewer: true, photo }, '')
+  showViewer({ photo })
+}
+let swipe = null
+viewer.addEventListener('pointerdown', (e) => (swipe = e.target.closest('.lb') && !e.target.closest('video') ? [e.clientX, e.clientY] : null))
+viewer.addEventListener('pointerup', (e) => {
+  if (!swipe) return
+  const [dx, dy] = [e.clientX - swipe[0], e.clientY - swipe[1]]
+  swipe = null
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) turnPhoto(dx < 0 ? 1 : -1)
+})
+viewer.addEventListener('click', (e) => {
+  const button = e.target.closest('[data-step]')
+  if (button) turnPhoto(Number(button.dataset.step))
+})
 
 /* ---------- where the camera wants to be ---------- */
 function aim() {
@@ -157,7 +184,7 @@ let routed = null
 function navigate() {
   if (location.hash !== routed) return route()
   if (!history.state?.viewer) hideViewer()
-  else if (viewer.hidden) showViewer()
+  else if (viewer.hidden) showViewer(history.state)
 }
 
 function route() {
@@ -177,7 +204,7 @@ function route() {
     document.body.classList.remove('viewing')
     return
   }
-  const own = id === 'about' || id === 'career' // pages with their own tab on the middle screen
+  const own = id === 'about' || id === 'career' || id === 'photos' // pages with their own tab on the middle screen
   const screenPage = id === 'index' || own || id.startsWith('screen-')
   state.browsing = screenPage
   if (screenPage) {
@@ -329,7 +356,6 @@ function stepTour(i) {
 function activate(id) {
   stopTour()
   if (id === 'keys') return go('index')
-  if (id === 'mindbook') return go('mind')
   if (id === 'sound') return $('#sound').click()
   if (id === 'tour') return stepTour(0)
   go(id)
@@ -337,7 +363,7 @@ function activate(id) {
 
 function buildHotspots() {
   // One marker per destination. The keyboard and script book still click, they just don't repeat a dot.
-  const quiet = new Set(['keys', 'mindbook'])
+  const quiet = new Set(['keys'])
   const entries = Object.entries(room.layout.hotspots).filter(([id]) => id !== 'blueprints')
   hotspots = entries.map(([id, spot]) => {
     const size = spot.size.map((v) => Math.max(v, 0.05))
@@ -423,7 +449,7 @@ addEventListener('pointermove', (e) => {
   } else if (!state.open) {
     document.body.classList.add('panned')
     if (screen.w < screen.h) {
-      look.pan = clamp(drag.pan - (dx / screen.h) * 2.9, -0.95, 1.05)
+      look.pan = clamp(drag.pan - (dx / screen.h) * 2.9, -1.22, 1.05)
     } else {
       look.yaw = clamp(drag.yaw + (dx / screen.w) * 0.9, -0.34, 0.34)
     }
@@ -457,6 +483,7 @@ stage.addEventListener(
   { passive: true },
 )
 addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') return turnPhoto(e.key === 'ArrowLeft' ? -1 : 1)
   if (e.key !== 'Escape') return
   if (!viewer.hidden) return closeViewer()
   stopTour()
@@ -468,7 +495,13 @@ addEventListener('resize', () => {
   measure()
   if (schematic) showSchematic(schematic.project.id, 0)
 })
-$('#expand').addEventListener('click', openViewer)
+$('#expand').addEventListener('click', () => openViewer())
+$('#browser').addEventListener('click', (e) => {
+  const tile = e.target.closest('[data-photo]')
+  if (!tile) return
+  e.preventDefault()
+  openViewer({ photo: Number(tile.dataset.photo) })
+})
 $('#viewer-close').addEventListener('click', closeViewer)
 $('#grip').addEventListener('click', () => {
   state.tall = !state.tall

@@ -29,4 +29,6 @@ $B -b --factory-startup --python blender/room.py -- bake 192 2048
 npm run optimize   # compress the bake for the web
 ```
 
+New photographs: put the originals in one folder, list them in `scripts/photos.mjs`, then `node scripts/photos.mjs <folder>` (it drops all metadata).
+
 Search and AI engines: see `SEARCH-CHECKLIST.md`.

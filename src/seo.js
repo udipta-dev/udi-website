@@ -4,6 +4,7 @@ import { profile, projects, career, education, talks, travel, work } from './con
 import { plainHTML, proof, stack, actions } from './ui.js'
 import { aboutHTML } from './about.js'
 import { careerHTML } from './work.js'
+import { galleryHTML, photos } from './gallery.js'
 import { schematicSVG, stepsHTML, legendHTML, aiSummary } from './schematic.js'
 
 export const SITE = 'https://udipta.com'
@@ -36,7 +37,7 @@ const person = {
   homeLocation: { '@type': 'Place', name: 'Singapore' },
   alumniOf: education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.org.split(',')[0] })),
   knowsAbout: ['Artificial intelligence', 'AI agents', 'Generative AI', 'AI product distribution', 'Marketing technology', 'Customer data platforms', 'Solution consulting'],
-  sameAs: ['https://www.linkedin.com/in/udiptab', 'https://github.com/udipta-dev', 'https://gitnation.com/person/udipta_basumatari'],
+  sameAs: ['https://www.linkedin.com/in/udiptab', 'https://www.instagram.com/thelandloper_', 'https://github.com/udipta-dev', 'https://gitnation.com/person/udipta_basumatari'],
 }
 
 const crumbs = (items) => ({
@@ -66,7 +67,7 @@ export function head({ url, title, description, image = '/og.jpg', data }) {
 }
 
 const nav = `<header class="plain-head"><a href="/" class="brand">${profile.name}</a>
-  <nav class="site-nav"><a href="/about/">About</a><a href="/career/">Career</a><a href="/projects/">Projects</a><a href="/talks/">Talks</a><a class="cta ghost" href="/">Enter the 3D room</a></nav></header>`
+  <nav class="site-nav"><a href="/about/">About</a><a href="/career/">Career</a><a href="/projects/">Projects</a><a href="/talks/">Talks</a><a href="/photos/">Photos</a><a class="cta ghost" href="/">Enter the 3D room</a></nav></header>`
 
 const footer = `<footer class="site-foot"><p>${profile.name} · ${profile.place} · ${profile.links.map((l) => `<a href="${l.url}" rel="me">${l.label}</a>`).join(' · ')} · <a href="https://github.com/udipta-dev" rel="me">GitHub</a></p></footer>`
 
@@ -79,7 +80,7 @@ export const faq = [
   ['What does Udipta Basumatari do with AI?', 'Builds products with AI inside them, directs teams of AI coding agents to ship them, and helps enterprises adopt AI products through Adobe.'],
   ['Where has Udipta Basumatari spoken?', talks.map((t) => `${t.event}${t.year ? ` (${t.year})` : ''}`).join('; ') + '.'],
   ['Which countries has Udipta Basumatari visited?', `${travel.total} countries, plus ${travel.also}: ${travel.visited.filter((v) => !['Hong Kong', 'Macau'].includes(v.name)).map((v) => v.name).sort().join(', ')}.`],
-  ['How can I get in touch?', 'Through LinkedIn at linkedin.com/in/udiptab.'],
+  ['How can I get in touch?', 'Through LinkedIn at linkedin.com/in/udiptab. Photographs are on Instagram as @thelandloper_.'],
 ]
 const faqHTML = `<section><h2>Questions and answers</h2>${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}</section>`
 
@@ -116,6 +117,17 @@ export function pages(today) {
         crumbs([['Home', '/'], ['Projects', '/projects/']]),
       ),
       body: `<section class="hero"><h1>Projects</h1><p>What I have built, and the AI inside each one.</p></section><section>${projects.map(projectCard).join('')}</section>`,
+    },
+    {
+      url: '/photos/',
+      title: `Photography by ${profile.name} | Frames from the road`,
+      description: `Photographs by ${profile.name}: ${photos.slice(0, 6).map((p) => p.caption).join(', ')} and more.`,
+      data: graph(
+        { '@type': 'ImageGallery', url: `${SITE}/photos/`, name: 'Photography', about: { '@id': PERSON }, hasPart: photos.filter((p) => !p.video).map((p) => ({ '@type': 'ImageObject', contentUrl: `${SITE}/photos/${p.id}.webp`, name: p.caption })) },
+        person,
+        crumbs([['Home', '/'], ['Photos', '/photos/']]),
+      ),
+      body: `<section class="hero">${galleryHTML({ heading: 'h1' })}</section>`,
     },
     {
       url: '/talks/',
@@ -175,7 +187,7 @@ export const home = (today) => {
       person,
     ),
   }
-  const links = `<nav class="site-nav"><a href="/about/">About</a> · <a href="/career/">Career</a> · <a href="/projects/">Projects</a> · <a href="/talks/">Talks</a> · ${projects.map((p) => `<a href="${path(p)}">${p.title}</a>`).join(' · ')}</nav>`
+  const links = `<nav class="site-nav"><a href="/about/">About</a> · <a href="/career/">Career</a> · <a href="/projects/">Projects</a> · <a href="/talks/">Talks</a> · <a href="/photos/">Photos</a> · ${projects.map((p) => `<a href="${path(p)}">${p.title}</a>`).join(' · ')}</nav>`
   return { meta, body: `${plainHTML()}<main>${faqHTML}${links}</main>` }
 }
 
@@ -196,6 +208,7 @@ export const llms = () => `# ${profile.name}
 - [Career](${SITE}/career/): ${work.intro}
 - [Projects](${SITE}/projects/): every build and the AI inside it
 - [Talks](${SITE}/talks/): conference talks and panels
+- [Photos](${SITE}/photos/): travel photography
 
 ## Projects
 ${projects.map((p) => `- [${p.title}](${SITE}${path(p)}): ${p.tag}. ${p.stack.join('; ')}.`).join('\n')}

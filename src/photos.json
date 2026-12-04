@@ -1,0 +1,183 @@
+[
+ {
+  "id": "bromo",
+  "caption": "Mount Bromo, Indonesia",
+  "w": 2200,
+  "h": 1569
+ },
+ {
+  "id": "namibia",
+  "caption": "Namibia",
+  "w": 2200,
+  "h": 1467
+ },
+ {
+  "id": "nepal",
+  "caption": "Nepal",
+  "w": 2200,
+  "h": 1467
+ },
+ {
+  "id": "bagan",
+  "caption": "Bagan, Myanmar",
+  "w": 2200,
+  "h": 1466
+ },
+ {
+  "id": "angkor",
+  "caption": "Angkor, Cambodia",
+  "w": 2200,
+  "h": 1467
+ },
+ {
+  "id": "wadi-rum",
+  "caption": "Wadi Rum, Jordan",
+  "w": 2200,
+  "h": 1467
+ },
+ {
+  "id": "norway",
+  "caption": "Norway",
+  "w": 2200,
+  "h": 2200
+ },
+ {
+  "id": "fiji",
+  "caption": "Fiji",
+  "w": 1280,
+  "h": 720,
+  "video": true
+ },
+ {
+  "id": "lencois",
+  "caption": "Lençóis, Brazil",
+  "w": 2048,
+  "h": 1536
+ },
+ {
+  "id": "iran",
+  "caption": "Iran",
+  "w": 2200,
+  "h": 1650
+ },
+ {
+  "id": "machu-pichu",
+  "caption": "Machu Picchu, Peru",
+  "w": 2200,
+  "h": 1650
+ },
+ {
+  "id": "tokyo",
+  "caption": "Tokyo, Japan",
+  "w": 2200,
+  "h": 1466
+ },
+ {
+  "id": "iceland",
+  "caption": "Iceland",
+  "w": 2200,
+  "h": 1572
+ },
+ {
+  "id": "patagonia",
+  "caption": "Patagonia",
+  "w": 2200,
+  "h": 1650
+ },
+ {
+  "id": "kotor",
+  "caption": "Kotor, Montenegro",
+  "w": 2048,
+  "h": 1536
+ },
+ {
+  "id": "shatili",
+  "caption": "Shatili, Georgia",
+  "w": 2200,
+  "h": 1467
+ },
+ {
+  "id": "whitsunday",
+  "caption": "Whitsundays, Australia",
+  "w": 2200,
+  "h": 1465
+ },
+ {
+  "id": "atacama",
+  "caption": "Atacama, Chile",
+  "w": 2200,
+  "h": 1650
+ },
+ {
+  "id": "seoul",
+  "caption": "Seoul, South Korea",
+  "w": 2200,
+  "h": 1572
+ },
+ {
+  "id": "ladakh",
+  "caption": "Ladakh, India",
+  "w": 1464,
+  "h": 2200
+ },
+ {
+  "id": "la-paz",
+  "caption": "La Paz, Bolivia",
+  "w": 2200,
+  "h": 1650
+ },
+ {
+  "id": "rotorua",
+  "caption": "Rotorua, New Zealand",
+  "w": 2200,
+  "h": 1467
+ },
+ {
+  "id": "el-nido",
+  "caption": "El Nido, Philippines",
+  "w": 2200,
+  "h": 1487
+ },
+ {
+  "id": "mexico",
+  "caption": "Mexico",
+  "w": 2200,
+  "h": 1650
+ },
+ {
+  "id": "taiwan",
+  "caption": "Taipei, Taiwan",
+  "w": 2200,
+  "h": 1464
+ },
+ {
+  "id": "cape-town",
+  "caption": "Cape Town, South Africa",
+  "w": 2200,
+  "h": 1650
+ },
+ {
+  "id": "tioman",
+  "caption": "Tioman, Malaysia",
+  "w": 2200,
+  "h": 1649
+ },
+ {
+  "id": "croatia",
+  "caption": "Croatia",
+  "w": 2048,
+  "h": 1535
+ },
+ {
+  "id": "tayrona",
+  "caption": "Tayrona, Colombia",
+  "w": 2200,
+  "h": 1650
+ },
+ {
+  "id": "hawaii",
+  "caption": "Hawaii",
+  "w": 2200,
+  "h": 1649
+ }
+]

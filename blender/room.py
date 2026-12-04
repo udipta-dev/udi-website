@@ -446,7 +446,7 @@ cylinder("wheel", (X(1129, 2.44) - 0.004, 2.432, DESK + 0.034), (X(1129, 2.44) +
 
 # ---------------------------------------------------------------- lamp (the light switch)
 LD = 2.69
-LX = X(1542.5, LD)
+LX = X(1566, LD)
 lathe("lamp_base", [(0.0, 0), (0.066, 0), (0.070, 0.007), (0.060, 0.018), (0.016, 0.026), (0.0, 0.026)], (LX, LD, DESK), pearl, group="plain", steps=56)
 ring("lamp_base_light", (LX, LD, DESK + 0.0225), 0.044, 0.0020, ice, "glow", "plain", normal=(0, 0, 1), n=56)
 lathe("lamp_column", [(0.0, 0.024), (0.015, 0.024), (0.0105, 0.12), (0.0065, 0.345), (0.0, 0.345)], (LX, LD, DESK), titan, group="plain")
@@ -459,10 +459,11 @@ lathe("lamp_inner", inside, (LX, LD, 0), titan, group="plain", steps=72)
 ring("lamp_halo", (LX, LD, 1.0955), 0.136, 0.0042, bulb, "glow", "plain", normal=(0, 0, 1), n=72)
 lathe("lamp_bulb", [(0.0, 0), (0.060, 0.001), (0.048, 0.008), (0.0, 0.010)], (LX, LD, 1.088), bulb, "glow", "plain")
 
-# ---------------------------------------------------------------- whisky coaster
-GD = 2.47
-box("coaster", X(1374, GD), X(1466, GD), GD - 0.075, GD + 0.075, DESK, DESK + 0.014, carbon, group="contact", bevel=0.004)
-ring("coaster_trim", (X(1420, GD), GD, DESK + 0.0152), 0.064, 0.0018, ice, "glow", "contact", normal=(0, 0, 1))
+# ---------------------------------------------------------------- hello: the lens that throws a note of light under the portrait
+HD = 2.905
+NOTE = (X(8, HD), X(140, HD), Z(588, HD), Z(494, HD))  # left, right, bottom, top of the hologram
+box("note_bar", X(24, HD), X(124, HD), HD - 0.028, HD + 0.024, Z(606, HD), Z(597, HD), carbon, group="contact", bevel=0.004)
+box("note_slit", X(32, HD), X(116, HD), HD - 0.012, HD - 0.006, Z(597, HD), Z(597, HD) + 0.002, ice, "glow", "contact", bevel=0)
 
 # ---------------------------------------------------------------- the globe stand
 TD = 2.80
@@ -475,7 +476,7 @@ sphere("satellite", tuple(Vector((GX, TD, GZ)) + Vector((-0.42, -0.30, 0.86)).no
 
 # ---------------------------------------------------------------- sealed cube base
 CD = 2.566
-QX = X(273, CD)
+QX = X(326, CD)
 CUBE = 0.162
 box("cube_base", QX - 0.092, QX + 0.092, CD - 0.092, CD + 0.092, DESK, DESK + 0.008, carbon, group="chain", bevel=0.003)
 box("cube_base_light", QX - 0.080, QX + 0.080, CD - 0.0935, CD - 0.092, DESK + 0.0025, DESK + 0.0050, edge_glow, "glow", "chain", bevel=0)
@@ -490,18 +491,6 @@ for i in range(26):
     tube("filament", [start, end], 0.00036, spark, "glow", "chain", smooth_path=False)
     sphere("mote", end, 0.0019, spark, "glow", "chain", sub=1)
 sphere("core", core_c, 0.009, spark, "glow", "chain", sub=2)
-
-# ---------------------------------------------------------------- the script book: Mind Decoded
-BD0, BD1 = 2.272, 2.468
-bx0, bx1 = X(325, BD0), X(512, BD0)
-box("book_bottom", bx0, bx1, BD0, BD1, DESK, DESK + 0.006, black, group="mindbook", bevel=0.002)
-box("pages", bx0 + 0.004, bx1 - 0.006, BD0 + 0.003, BD1 - 0.004, DESK + 0.006, DESK + 0.031, cream, group="mindbook", bevel=0.001)
-box("book_spine", bx0, bx0 + 0.006, BD0, BD1, DESK, DESK + 0.037, black, group="mindbook", bevel=0.002)
-box("book_top", bx0, bx1, BD0, BD1, DESK + 0.031, DESK + 0.038, black, group="mindbook", bevel=0.002)
-text("title", "MIND", 0.040, Matrix.Translation(((bx0 + bx1) / 2, (BD0 + BD1) / 2 + 0.036, DESK + 0.0385)), gold, group="mindbook")
-text("title2", "DECODED", 0.040, Matrix.Translation(((bx0 + bx1) / 2, (BD0 + BD1) / 2 - 0.010, DESK + 0.0385)), gold, group="mindbook")
-box("rule", (bx0 + bx1) / 2 - 0.07, (bx0 + bx1) / 2 + 0.07, 2.322, 2.324, DESK + 0.038, DESK + 0.0388, gold, group="mindbook", bevel=0)
-
 
 # ---------------------------------------------------------------- framed prints (career)
 POSTERS = {}  # where the website prints the career wall
@@ -596,7 +585,7 @@ for u_pts in ([(380, 70), (430, 130), (438, 215), (428, 280), (436, 330)], [(395
 
 # ---------------------------------------------------------------- card deck: 18 Days
 KD = 2.17
-KX = X(556, KD)
+KX = X(478, KD)
 for i in range(14):
     r = Matrix.Rotation(math.radians(-14) + random.uniform(-0.04, 0.04), 3, "Z")
     box("card", KX - 0.036, KX + 0.036, KD - 0.052, KD + 0.052, DESK + i * 0.0022, DESK + i * 0.0022 + 0.0019, cream if i % 2 else crimson, group="days", bevel=0.0006, rot=r, segments=1)
@@ -617,7 +606,7 @@ box("card_stand", KX - 0.075, KX + 0.075, KD + 0.072, KD + 0.104, DESK, DESK + 0
 
 # ---------------------------------------------------------------- exposure gauge: Is My Job Screwed
 AD = 2.20
-AX = X(1325, AD)
+AX = X(1378, AD)
 AZ = DESK + 0.026
 box("gauge_base", AX - 0.082, AX + 0.082, AD - 0.028, AD + 0.040, DESK, AZ, black, group="jobs", bevel=0.005)
 
@@ -647,9 +636,10 @@ sphere("hub", (AX, AD - 0.006, AZ + 0.006), 0.0075, titan, group="jobs", sub=2)
 
 # ---------------------------------------------------------------- film machine: Mind Decoded
 PD = 2.155
-PX = X(158, PD)
+PX = X(180, PD)
 box("proj_body", PX - 0.068, PX + 0.062, PD - 0.032, PD + 0.032, DESK + 0.018, DESK + 0.100, steel, group="mind", bevel=0.010, segments=3)
-box("proj_plinth", PX - 0.080, PX + 0.075, PD - 0.040, PD + 0.040, DESK, DESK + 0.018, black, group="mind", bevel=0.004)
+box("proj_plinth", PX - 0.080, PX + 0.075, PD - 0.040, PD + 0.040, DESK, DESK + 0.020, black, group="mind", bevel=0.004)
+text("proj_name", "MIND DECODED", 0.0132, Matrix.Translation((PX - 0.0025, PD - 0.0406, DESK + 0.010)) @ FACING, gold, group="mind")
 cylinder("proj_lens", (PX + 0.062, PD, DESK + 0.064), (PX + 0.108, PD, DESK + 0.064), 0.022, black, group="mind", r1=0.027)
 cylinder("proj_ring", (PX + 0.100, PD, DESK + 0.064), (PX + 0.110, PD, DESK + 0.064), 0.029, titan, group="mind")
 cylinder("proj_beam", (PX + 0.1105, PD, DESK + 0.064), (PX + 0.112, PD, DESK + 0.064), 0.019, lens_glow, "glow", "mind")
@@ -669,7 +659,7 @@ for tag, dx, dz, r in (("a", -0.046, 0.168, 0.052), ("b", 0.050, 0.155, 0.040)):
 
 # ---------------------------------------------------------------- node sculpture: Nexus
 ND = 2.135
-NX = X(1612, ND)
+NX = X(1624, ND)
 lathe("nexus_base", [(0.0, 0), (0.046, 0), (0.048, 0.006), (0.040, 0.016), (0.006, 0.022), (0.0, 0.022)], (NX, ND, DESK), black, group="nexus")
 cylinder("nexus_stem", (NX, ND, DESK + 0.018), (NX, ND, DESK + 0.058), 0.0045, titan, group="nexus")
 NC = Vector((NX, ND, DESK + 0.132))
@@ -687,8 +677,8 @@ for i, p in enumerate(verts):
 sphere("heart", tuple(NC), 0.013, node_glow, "glow", "web", sub=2)
 
 # ---------------------------------------------------------------- microphone and lanyard: talks
-ID = 2.15
-IX = X(1468, ID)
+ID = 2.33
+IX = X(1498, ID)
 lathe("mic_base", [(0.0, 0), (0.048, 0), (0.050, 0.006), (0.040, 0.014), (0.0, 0.016)], (IX, ID, DESK), black, group="talks")
 cylinder("mic_stem", (IX, ID, DESK + 0.012), (IX, ID, DESK + 0.102), 0.006, silver, group="talks")
 ring("mic_yoke", (IX, ID, DESK + 0.150), 0.036, 0.0036, silver, group="talks", arc=(math.pi, math.tau))
@@ -696,11 +686,6 @@ lathe("mic_body", [(0.0, 0), (0.022, 0.002), (0.027, 0.012), (0.027, 0.048), (0.
 lathe("mic_grille", [(0.026, 0), (0.028, 0.006), (0.028, 0.030), (0.022, 0.046), (0.012, 0.054), (0.0, 0.056)], (IX, ID, DESK + 0.170), silver, group="talks")
 for h in (0.176, 0.188, 0.200):
     ring("mic_band", (IX, ID, DESK + h), 0.0285, 0.001, steel, group="talks", normal=(0, 0, 1))
-tube("lanyard", [(IX - 0.026, ID - 0.004, DESK + 0.150), (IX - 0.050, ID - 0.045, DESK + 0.075), (IX - 0.070, ID - 0.072, DESK + 0.008), (IX - 0.015, ID - 0.082, DESK + 0.004), (IX + 0.040, ID - 0.055, DESK + 0.006), (IX + 0.040, ID - 0.030, DESK + 0.070), (IX + 0.027, ID - 0.004, DESK + 0.150)], 0.0033, material("lanyard_blue", (0.03, 0.22, 0.62), 0.45), group="talks")
-badge_rot = Matrix.Rotation(math.radians(12), 3, "Z")
-box("badge", IX - 0.055, IX + 0.008, ID - 0.118, ID - 0.060, DESK, DESK + 0.005, cream, group="talks", bevel=0.001, rot=badge_rot)
-box("badge_band", IX - 0.050, IX + 0.002, ID - 0.082, ID - 0.070, DESK + 0.005, DESK + 0.0058, steel, group="talks", bevel=0, rot=badge_rot)
-
 # ---------------------------------------------------------------- beyond the render: the right wall
 for z in (1.35, 1.82):
     box("r_shelf", 2.50, 3.25, 2.74, 2.98, z, z + 0.04, gunmetal, "shell", bevel=0.010)
@@ -719,7 +704,7 @@ for _ in range(120):
 
 # ---------------------------------------------------------------- clapperboard: NK BigStar
 SBD = 2.37
-SBX = X(1214, SBD)
+SBX = X(1226, SBD)
 HALF = 0.064
 CLAP_OPEN = math.radians(22)
 white = material("slate_white", (0.80, 0.77, 0.70), 0.55)
@@ -801,11 +786,9 @@ def glass(name, color, rough=0.02, ior=1.45):
 
 preview_only = [
     box("cube_glass", QX - CUBE / 2, QX + CUBE / 2, CD - CUBE / 2, CD + CUBE / 2, DESK + 0.008, DESK + 0.008 + CUBE, glass("g_cube", (0.66, 0.84, 1.0), 0.06, 1.15), "helper", bevel=0.008),
-    lathe("tumbler", [(0.0, 0), (0.048, 0), (0.052, 0.006), (0.056, 0.105), (0.052, 0.105), (0.048, 0.016), (0.0, 0.016)], (X(1420, GD), GD, DESK + 0.014), glass("g_tum", (1, 1, 1)), "helper"),
-    lathe("whisky", [(0.0, 0), (0.047, 0), (0.049, 0.036), (0.0, 0.036)], (X(1420, GD), GD, DESK + 0.031), glass("g_whisky", (0.9, 0.42, 0.08), 0.02, 1.33), "helper"),
     sphere("globe_ball", (GX, TD, GZ), GR, grained("g_globe", (0.010, 0.024, 0.060), (0.10, 0.22, 0.42), (22, 22, 22), 0.30), "helper", sub=4),
 ]
-for ob in preview_only[:3]:
+for ob in preview_only[:1]:
     ob.visible_shadow = False
 
 

@@ -21,7 +21,7 @@
 3. Tell Bing about every page at once: `npm run indexnow`
 
 ### 3. Point your profiles back at the site (matters most for your name)
-Add `https://udipta.com` as the website on: LinkedIn, GitHub profile, GitNation, X and Instagram, YouTube channel, the Google Play developer page, and every speaker bio you can edit (Cebu, Pune, B2B Marketing Leaders Forum).
+Add `https://udipta.com` as the website on: LinkedIn, GitHub profile, GitNation, X and Instagram (@thelandloper_), YouTube channel, the Google Play developer page, and every speaker bio you can edit (Cebu, Pune, B2B Marketing Leaders Forum).
 
 ### 4. Cloudflare, quick checks
 - Security settings: make sure any "block AI bots" option is **off**.

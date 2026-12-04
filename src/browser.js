@@ -5,6 +5,7 @@ import { schematicSVG, stepsHTML, legendHTML, aiSummary } from './schematic.js'
 import { project, facts, proof, stack, actions, extraCards } from './ui.js'
 import { aboutHTML, countUp } from './about.js'
 import { careerHTML } from './work.js'
+import { galleryHTML } from './gallery.js'
 
 const embedURL = (p) => (p.embed === true ? p.link.url : p.embed || null)
 const address = (p) => (!p ? 'udipta://projects' : p.link ? p.link.url.replace('https://', '') : p.id === 'chain' ? 'udipta://off-the-record' : `udipta://${p.id}`)
@@ -48,7 +49,7 @@ export function createBrowser(root) {
         <div class="b-address"></div>
         <a class="b-close" href="#" aria-label="Back to the room">×</a>
       </div>
-      <nav class="b-tabs" aria-label="Pages">${[['about', 'About me'], ['career', 'Career'], ['index', 'All projects'], ...projects.map((p) => [`screen-${p.id}`, p.title])].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
+      <nav class="b-tabs" aria-label="Pages">${[['about', 'About me'], ['career', 'Career'], ['photos', 'Photos'], ['index', 'All projects'], ...projects.map((p) => [`screen-${p.id}`, p.title])].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
       <div class="b-body"></div>
     </div>`
   const win = root.querySelector('.b-window')
@@ -65,9 +66,9 @@ export function createBrowser(root) {
   })
 
   return {
-    // id: a project id, 'about', 'career', or nothing for the list of all projects
+    // id: a project id, 'about', 'career', 'photos', or nothing for the list of all projects
     show(id) {
-      const own = id === 'about' ? aboutHTML : id === 'career' ? careerHTML : null
+      const own = { about: aboutHTML, career: careerHTML, photos: galleryHTML }[id]
       current = id && !own ? project(id) : null
       body.innerHTML = own ? own() : current ? page(current, tabsFor(current)[0][0]) : home()
       if (id === 'about') countUp(body)
