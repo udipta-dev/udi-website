@@ -60,6 +60,8 @@ const look = { yaw: 0, pitch: 0, pan: 0, zoom: 1, pointer: { x: 0, y: 0 } }
 const screen = { w: 1, h: 1, sheet: false, panel: 0 }
 let renderer, scene, rig, room, target, effects
 let schematic = null
+// diagrams are drawn after the glow pass, which would otherwise wash out the lit boxes
+const overlay = new THREE.Scene()
 let hotspots = []
 const clock = () => performance.now() / 1000
 
@@ -85,7 +87,7 @@ function freeArea() {
 /* ---------- schematic on the window ---------- */
 function hideSchematic() {
   if (!schematic) return
-  scene.remove(schematic.mesh)
+  overlay.remove(schematic.mesh)
   schematic.mesh.geometry.dispose()
   schematic.mesh.material.dispose()
   schematic.tex.dispose()
@@ -108,7 +110,7 @@ function showSchematic(id, delay) {
   mesh.position.copy(centre)
   mesh.renderOrder = 20
   mesh.visible = false
-  scene.add(mesh)
+  overlay.add(mesh)
   schematic = { mesh, tex, L, project: project(id), from: clock() + delay, view: { area, centre, w: w * 1.04, h: h * 1.06 }, sounded: false }
 }
 
@@ -165,6 +167,7 @@ function route() {
     panel.classList.remove('open')
     panel.inert = true
     document.body.classList.add('viewing')
+    document.body.classList.remove('diagram')
     browser.show(id === 'about' ? 'about' : id.startsWith('screen-') ? id.slice(7) : null)
     document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === (id === 'about' ? '#about' : '#index')))
     if (wasClosed) play('open')
@@ -482,6 +485,11 @@ async function start() {
     }
     placeHotspots()
     effects.render()
+    if (schematic?.mesh.visible) {
+      renderer.autoClear = false
+      renderer.render(overlay, rig.camera)
+      renderer.autoClear = true
+    }
   })
 
   if (import.meta.env.DEV) window.__room = { state, look, screen, rig, room, renderer, schematic: () => schematic, target: () => target }

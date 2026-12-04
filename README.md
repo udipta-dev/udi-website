@@ -12,7 +12,7 @@ npm run ship    # build and deploy to udipta.com
 | File | What it holds |
 |---|---|
 | `src/content.js` | All copy, projects, schematics, career, talks, countries |
-| `blender/room.py` | The room, modelled to match `art/blue-hour-v1.png` |
+| `blender/room.py` | The room, laid out on `art/blue-hour-v1.png` |
 | `blender/bake.py` | Bakes lighting into atlases, exports `public/room/` |
 | `blender/textures.py` | Skyline, prints and screen art cut from the render |
 | `src/room.js` | Loads the model; screens, glass, globe, rain, motion |

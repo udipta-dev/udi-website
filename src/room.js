@@ -12,13 +12,13 @@ const VERSION = typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'
 const HALF = matchMedia('(max-width: 900px), (pointer: coarse)').matches ? 'm/' : ''
 const PARENT = { reel_a: 'mind', reel_b: 'mind', web: 'nexus', needle: 'jobs', clap: 'bigstar' }
 const GLOWS = {
-  glow_led: [1.0, 0.78, 0.5], glow_bulb: [1.0, 0.86, 0.62], glow_core: [0.55, 0.32, 0.13],
-  glow_node: [1.0, 0.86, 0.6], glow_lens: [1.0, 0.92, 0.74], glow_puck: [0.5, 0.88, 1.0], red: [0.5, 0.03, 0.02],
+  glow_led: [0.8, 0.91, 1.0], glow_edge: [0.46, 0.76, 1.0], glow_ice: [0.72, 0.9, 1.0], glow_bulb: [1.0, 0.93, 0.83],
+  glow_core: [0.22, 0.42, 0.62], glow_node: [0.76, 0.91, 1.0], glow_lens: [1.0, 0.92, 0.74], glow_puck: [0.5, 0.88, 1.0], red: [0.5, 0.03, 0.02],
 }
 
 const v3 = (a) => new THREE.Vector3(...a)
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
-const EXPOSURE = 1.42 // lifts the baked light to the warmth of the concept art
+const EXPOSURE = 1.27 // lifts the baked light a little, for screens seen in daylight
 
 function radialTexture() {
   return canvasTexture(128, 128, (ctx) => {
@@ -102,7 +102,7 @@ export async function buildRoom(scene, renderer, onProgress) {
   const each = (name, fn) => parts[name]?.forEach(fn)
 
   /* ---------- the career wall ---------- */
-  function poster(corners, w, h, id, draw, tint = new THREE.Color(0.8, 0.7, 0.56)) {
+  function poster(corners, w, h, id, draw, tint = new THREE.Color(0.92, 0.95, 1.0)) {
     const tex = canvasTexture(w, h, draw)
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners.flat(), 3))
@@ -113,22 +113,29 @@ export async function buildRoom(scene, renderer, onProgress) {
     dimmable.push({ material, id })
     scene.add(new THREE.Mesh(geometry, material))
   }
-  const paper = (ctx, w, h, title) => {
-    ctx.fillStyle = '#f3ead8'
+  // a dark glass display, lit from within
+  const display = (ctx, w, h, title) => {
+    const g = ctx.createLinearGradient(0, 0, w, h)
+    g.addColorStop(0, '#142447')
+    g.addColorStop(1, '#070d1d')
+    ctx.fillStyle = g
     ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = '#12182b'
+    ctx.strokeStyle = 'rgba(140,200,255,0.09)'
+    ctx.lineWidth = 2
+    for (let y = 6; y < h; y += 12) ctx.strokeRect(-2, y, w + 4, 0.5)
+    ctx.fillStyle = '#ffffff'
     ctx.textAlign = 'left'
     ctx.font = `700 ${Math.round(w * 0.14)}px ${SANS}`
     ctx.fillText(title, w * 0.08, w * 0.2)
-    ctx.fillStyle = '#d8662a'
-    ctx.fillRect(w * 0.08, w * 0.24, w * 0.22, 8)
+    ctx.fillStyle = '#7cc8ff'
+    ctx.fillRect(w * 0.08, w * 0.24, w * 0.22, 7)
   }
   if (layout.posters?.career) {
     // one entry per chapter, newest first
     const chapters = [['NOW', 'Adobe', 'AI solutions'], ['2025', 'Adobe', 'Firefly, gen AI'], ['2024', 'CMO', 'Thravos, Bowled'], ['2021', 'Salesforce', 'Data and AI'], ['2020', 'RTB House', 'Deep learning ads'], ['2019', 'NK BigStar', 'Co-founder'], ['2014', 'Adobe', 'ML ad platform'], ['2009', 'The start', 'India, London']]
     poster(layout.posters.career, 500, 1070, 'career', (ctx, w, h) => {
-      paper(ctx, w, h, 'Career')
-      ctx.strokeStyle = '#12182b'
+      display(ctx, w, h, 'Career')
+      ctx.strokeStyle = 'rgba(124,200,255,0.5)'
       ctx.lineWidth = 4
       ctx.beginPath()
       ctx.moveTo(52, 158)
@@ -136,16 +143,17 @@ export async function buildRoom(scene, renderer, onProgress) {
       ctx.stroke()
       chapters.forEach(([year, who, what], i) => {
         const y = 170 + i * 112
-        ctx.fillStyle = i === 0 ? '#d8662a' : '#12182b'
+        ctx.fillStyle = i === 0 ? '#ffffff' : '#7cc8ff'
         ctx.beginPath()
         ctx.arc(52, y, 13, 0, Math.PI * 2)
         ctx.fill()
-        ctx.fillStyle = '#c25a22'
+        ctx.fillStyle = '#8fd0ff'
         ctx.font = `500 26px ${MONO}`
         ctx.fillText(year, 92, y + 8)
-        ctx.fillStyle = '#12182b'
+        ctx.fillStyle = '#ffffff'
         ctx.font = `700 48px ${SANS}`
         ctx.fillText(who, 92, y + 50, w - 110)
+        ctx.fillStyle = '#b9cbee'
         ctx.font = `400 30px ${SANS}`
         ctx.fillText(what, 92, y + 82, w - 110)
       })
@@ -160,7 +168,7 @@ export async function buildRoom(scene, renderer, onProgress) {
         // fill the frame, keeping the face in the middle
         const cut = Math.min(me.image.width, me.image.height * (w / h))
         ctx.drawImage(me.image, (me.image.width - cut) / 2, 0, cut, me.image.height, 0, 0, w, h)
-      }, new THREE.Color(0.9, 0.83, 0.76))
+      }, new THREE.Color(0.86, 0.88, 0.93))
     }
   }
 
@@ -287,12 +295,12 @@ export async function buildRoom(scene, renderer, onProgress) {
   }
 
   /* ---------- glass, globe and light ---------- */
-  scene.add(new THREE.HemisphereLight('#7f9dff', '#3a1f10', 1.1))
-  const lampLight = new THREE.PointLight('#ffb066', 1.6, 3.5, 1.6)
+  scene.add(new THREE.HemisphereLight('#8fb0ff', '#0d1730', 1.2))
+  const lampLight = new THREE.PointLight('#ffd6ae', 1.5, 3.5, 1.6)
   lampLight.position.copy(v3(layout.lamp.bulb))
-  const cubeLight = new THREE.PointLight('#ff9a3c', 0.5, 1.4)
+  const cubeLight = new THREE.PointLight('#5cb0ff', 0.5, 1.4)
   cubeLight.position.copy(v3(layout.cube.center)).add(new THREE.Vector3(0, 0.05, 0.12))
-  const front = new THREE.DirectionalLight('#ffd7ae', 2.3)
+  const front = new THREE.DirectionalLight('#dfe8ff', 2.0)
   front.position.set(-0.4, 0.8, 1)
   scene.add(lampLight, cubeLight, front)
 
@@ -306,14 +314,14 @@ export async function buildRoom(scene, renderer, onProgress) {
   const cube = new THREE.Group()
   cube.position.copy(v3(layout.cube.center))
   const side3 = layout.cube.size
-  const amberGlass = clearGlass('#ffb056', 0.12)
-  amberGlass.emissive.set('#c25a0a')
-  amberGlass.emissiveIntensity = 0.07
-  cube.add(new THREE.Mesh(new THREE.BoxGeometry(side3, side3, side3), amberGlass))
-  cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(side3, side3, side3)), new THREE.LineBasicMaterial({ color: '#c9a47c', transparent: true, opacity: 0.3, toneMapped: false })))
+  const iceGlass = clearGlass('#8cc4ff', 0.11)
+  iceGlass.emissive.set('#1a62c4')
+  iceGlass.emissiveIntensity = 0.08
+  cube.add(new THREE.Mesh(new THREE.BoxGeometry(side3, side3, side3), iceGlass))
+  cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(side3, side3, side3)), new THREE.LineBasicMaterial({ color: '#9ccdff', transparent: true, opacity: 0.42, toneMapped: false })))
   scene.add(cube)
-  const coreGlow = sprite(layout.cube.core, '#ff9a35', 0.16, 0.2)
-  // warm pools spilling onto the desk
+  const coreGlow = sprite(layout.cube.core, '#47a6ff', 0.16, 0.2)
+  // pools of light spilling onto the desk
   const pool = (x, y, z, size, color, opacity) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size * 0.55), new THREE.MeshBasicMaterial({ map: dot, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
     m.rotation.x = -Math.PI / 2
@@ -321,8 +329,8 @@ export async function buildRoom(scene, renderer, onProgress) {
     scene.add(m)
     return m
   }
-  pool(layout.cube.center[0], 0.766, layout.cube.center[2] + 0.1, 0.5, '#ff8a2a', 0.05)
-  pool(layout.lamp.bulb[0] - 0.05, 0.766, layout.lamp.bulb[2] + 0.17, 1.0, '#ffa24a', 0.2)
+  pool(layout.cube.center[0], 0.766, layout.cube.center[2] + 0.1, 0.5, '#3d9bff', 0.07)
+  pool(layout.lamp.bulb[0] - 0.05, 0.766, layout.lamp.bulb[2] + 0.17, 1.0, '#ffd3a4', 0.15)
 
   const tumbler = new THREE.Group()
   tumbler.position.copy(v3(layout.tumbler.foot))
@@ -342,8 +350,8 @@ export async function buildRoom(scene, renderer, onProgress) {
   tumbler.add(...ice, whisky, wall, rim)
   scene.add(tumbler)
 
-  const lampGlow = sprite(v3(layout.lamp.bulb).add(new THREE.Vector3(0, -0.012, 0.02)), '#ffae5e', 0.5, 0.42)
-  for (let i = 0; i < 7; i++) sprite([-0.93, 1.5, -1.8 - i * 0.16], '#ff9d4a', 0.17, 0.2)
+  const lampGlow = sprite(v3(layout.lamp.bulb).add(new THREE.Vector3(0, -0.02, 0.02)), '#ffdcb4', 0.46, 0.26)
+  for (let i = 0; i < 7; i++) sprite([-0.93, 1.5, -1.8 - i * 0.16], '#6fb2ff', 0.15, 0.17)
   const lensPos = layout.hotspots.mind.center
   const lensGlow = sprite([lensPos[0] + 0.1, 0.826, lensPos[2] + 0.02], '#ffe2b0', 0.1, 0.7)
   const beam = new THREE.Mesh(
@@ -364,8 +372,8 @@ export async function buildRoom(scene, renderer, onProgress) {
     ctx.fillRect(0, 0, 4, 128)
   })
   const shaft = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.13, 0.34, 0.32, 40, 1, true),
-    new THREE.MeshBasicMaterial({ map: fade, color: '#ffb768', transparent: true, opacity: 0.062, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }),
+    new THREE.CylinderGeometry(0.168, 0.36, 0.33, 48, 1, true),
+    new THREE.MeshBasicMaterial({ map: fade, color: '#ffdcb8', transparent: true, opacity: 0.032, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }),
   )
   shaft.position.set(lampAt.x, lampAt.y - 0.17, lampAt.z)
   scene.add(shaft)
@@ -382,7 +390,7 @@ export async function buildRoom(scene, renderer, onProgress) {
   }
   const dustGeo = new THREE.BufferGeometry()
   dustGeo.setAttribute('position', new THREE.BufferAttribute(home.slice(), 3))
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: dot, color: '#ffd9ad', size: 0.011, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: dot, color: '#cfe3ff', size: 0.011, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
   dust.frustumCulled = false
   scene.add(dust)
 
@@ -437,7 +445,7 @@ export async function buildRoom(scene, renderer, onProgress) {
       coreGlow.material.opacity = pulse * (1 - dim * 0.7)
       coreGlow.scale.setScalar(0.15 + h('chain') * 0.1)
       cubeLight.intensity = pulse * 0.7
-      lampGlow.material.opacity = (0.42 + h('plain') * 0.4 * Math.abs(Math.sin(t * 11))) * (1 - dim * 0.7)
+      lampGlow.material.opacity = (0.26 + h('plain') * 0.4 * Math.abs(Math.sin(t * 11))) * (1 - dim * 0.7)
       flyer.rotation.z = t * 0.05
       for (const b of boats) b.light.position.x = ((((t * b.speed) / 14 + b.offset) % 1) + 1) % 1 * 30 - 15
 
@@ -462,7 +470,7 @@ export async function buildRoom(scene, renderer, onProgress) {
         dustGeo.attributes.position.needsUpdate = true
       }
       dust.material.opacity = 0.5 * (1 - dim * 0.8)
-      shaft.material.opacity = 0.062 * (1 - dim * 0.8) * (1 + h('plain') * 0.9)
+      shaft.material.opacity = 0.032 * (1 - dim * 0.8) * (1 + h('plain') * 0.9)
       pane.material.opacity = 0.5 * (1 - dim * 0.5)
       if (t - chartAt > 0.1) {
         drawChart(t)

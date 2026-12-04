@@ -30,20 +30,20 @@ export function createGlobe(radius) {
   const path = geoPath(projection, ctx)
 
   function paint() {
-    ctx.fillStyle = '#54432e'
+    ctx.fillStyle = '#081430'
     ctx.fillRect(0, 0, W, H)
     ctx.beginPath()
     path(geoGraticule10())
-    ctx.strokeStyle = 'rgba(255,214,150,0.16)'
-    ctx.lineWidth = 1
+    ctx.strokeStyle = 'rgba(110,180,255,0.3)'
+    ctx.lineWidth = 1.5
     ctx.stroke()
     for (const c of countries) {
       const name = c.properties.name
       ctx.beginPath()
       path(c)
-      ctx.fillStyle = name === selected ? '#fff6dc' : visited.has(name) ? '#ff8a2a' : '#dcc08e'
+      ctx.fillStyle = name === selected ? '#35c8ff' : visited.has(name) ? '#e4f3ff' : '#2d4a7d'
       ctx.fill()
-      ctx.strokeStyle = 'rgba(44,30,16,0.9)'
+      ctx.strokeStyle = 'rgba(130,196,255,0.6)'
       ctx.lineWidth = 1.2
       ctx.stroke()
     }
@@ -54,11 +54,11 @@ export function createGlobe(radius) {
   const group = new THREE.Group()
   const ball = mesh(
     new THREE.SphereGeometry(radius, 64, 48),
-    new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.38, roughness: 0.58, metalness: 0.05 }),
+    new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.38, metalness: 0.15 }),
     0, 0, 0, group,
   )
   for (const v of travel.visited) {
-    const pin = mesh(new THREE.SphereGeometry(radius * 0.022, 10, 10), glow('#fff0c2', 1.8), 0, 0, 0, group)
+    const pin = mesh(new THREE.SphereGeometry(radius * 0.022, 10, 10), glow('#9fe2ff', 1.8), 0, 0, 0, group)
     pin.position.copy(latLonToVec(v.lat, v.lon, radius * 1.015))
   }
 
