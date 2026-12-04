@@ -33,7 +33,7 @@ const talkList = () =>
 
 const countryList = () =>
   `<ul class="countries">${travel.visited
-    .map((v) => `<li><button data-country="${v.name}"><strong>${v.name}</strong><span>${v.note}</span></button></li>`)
+    .map((v) => `<li><button data-country="${v.name}" aria-pressed="false"><strong>${v.name}</strong><span>${v.note}</span></button></li>`)
     .join('')}</ul>`
 
 const photoGrid = () =>
@@ -53,7 +53,7 @@ export function panelHTML(id) {
       <nav class="pager"><a href="#${prev.id}">← ${prev.title}</a><a href="#${next.id}">${next.title} →</a></nav>`
   }
   const views = {
-    travel: () => `<p class="kicker">The globe</p><h2>${travel.total} countries</h2><p>Drag to spin it. Tap a lit country.</p><div id="country" aria-live="polite"></div>${countryList()}`,
+    travel: () => `<p class="kicker">The globe</p><h2>${travel.total} countries</h2><p>Drag to spin it. Tap a lit country.</p>${countryList()}`,
     photos: () => `<p class="kicker">The camera shelf</p><h2>Photography</h2>${photoGrid()}`,
     talks: () => `<p class="kicker">On stage</p><h2>Talks</h2>${talkList()}`,
     career: () => `<p class="kicker">On the wall</p><h2>The long way here</h2><p>${profile.intro}</p>${timeline(career)}<h3>Education</h3>${timeline(education)}`,
@@ -61,12 +61,6 @@ export function panelHTML(id) {
     contact: () => `<p class="kicker">Pull up a chair</p><h2>Say hello</h2>${hello()}`,
   }
   return views[id]?.() ?? ''
-}
-
-export function countryHTML(name) {
-  const v = travel.visited.find((c) => c.name === name)
-  if (!name) return ''
-  return `<div class="country"><strong>${name}</strong><span>${v ? v.note : ''}</span></div>`
 }
 
 export const extraCards = () =>

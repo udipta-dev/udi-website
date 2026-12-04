@@ -96,8 +96,9 @@ body.sheet #tour { bottom: auto; top: 62px; }
 .talks span { font-size: 13.5px; color: #b9c3da; }
 .talks a { color: var(--warm); }
 .countries button { display: grid; width: 100%; text-align: left; background: none; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; }
-.countries span, .country span { font-size: 13px; color: #b9c3da; display: block; }
-.country { padding: 12px 14px; border-radius: 12px; background: rgba(255, 199, 135, 0.12); }
+.countries span { font-size: 13px; color: #b9c3da; display: block; }
+.countries button { cursor: pointer; transition: border-color 0.25s, box-shadow 0.25s, background 0.25s; }
+.countries button[aria-pressed='true'] { border-color: #bfe4ff; background: rgba(96, 170, 255, 0.16); box-shadow: 0 0 20px rgba(100, 180, 255, 0.5), inset 0 0 18px rgba(120, 195, 255, 0.18); }
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 .photos div { aspect-ratio: 4 / 5; border-radius: 10px; background: linear-gradient(160deg, #25365f, #6b4a5c 60%, #c98763); opacity: 0.55; }
 
@@ -122,10 +123,10 @@ body.diagram.sheet #expand { right: 12px; bottom: calc(var(--panel) + 10px); }
 #viewer { position: absolute; inset: 0; z-index: 8; overflow: auto; overscroll-behavior: contain; background: #060a17; touch-action: pan-x pan-y pinch-zoom; user-select: text; -webkit-user-select: text; }
 #viewer[hidden] { display: none; }
 #viewer-body { max-width: 1200px; margin: 0 auto; padding: 22px 14px 40px; }
-#viewer-body h2 { padding-right: 48px; }
 #viewer .v-diagram { margin: 4px 0 18px; }
 #viewer .schematic.tall { max-width: 620px; }
-#viewer-close { position: fixed; top: 14px; right: 14px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); font-size: 22px; line-height: 1; }
+.v-bar { position: sticky; top: 0; z-index: 2; display: flex; padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left)); background: #0a1022; border-bottom: 1px solid var(--line); }
+#viewer-close { min-height: 44px; padding: 0 22px; font-size: 15px; font-weight: 600; cursor: pointer; }
 
 /* with a side panel open there is no room for the section links on smaller screens */
 @media (max-width: 1099px) {

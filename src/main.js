@@ -10,7 +10,7 @@ import { createRig, clamp } from './camera.js'
 import { LAYOUTS, drawSchematic, schematicSVG, stepsHTML, legendHTML } from './schematic.js'
 import { canvasTexture, SANS, MONO } from './util.js'
 import { spots, projects, travel } from './content.js'
-import { panelHTML, plainHTML, countryHTML, project } from './ui.js'
+import { panelHTML, plainHTML, project } from './ui.js'
 import { facingRotation } from './globe.js'
 import { startSound, play, toggleSound } from './sound.js'
 import { createBrowser } from './browser.js'
@@ -116,15 +116,25 @@ function showSchematic(id, delay) {
 
 /* ---------- full screen diagram ---------- */
 const viewer = $('#viewer')
-function openViewer() {
+function showViewer() {
   const p = project(state.open)
-  if (!p) return
+  if (!p) return false
   $('#viewer-body').innerHTML = `<h2>${p.title}</h2>${legendHTML()}<div class="v-diagram">${schematicSVG(p)}</div>${stepsHTML(p)}`
   viewer.hidden = false
+  viewer.scrollTop = 0
   $('#viewer-close').focus({ preventScroll: true })
+  return true
+}
+function hideViewer() {
+  viewer.hidden = true
+}
+// Full screen is its own step in history, so the phone's back gesture closes it.
+function openViewer() {
+  if (showViewer() && !history.state?.viewer) history.pushState({ viewer: true }, '')
 }
 function closeViewer() {
-  viewer.hidden = true
+  hideViewer()
+  if (history.state?.viewer) history.back()
 }
 
 /* ---------- where the camera wants to be ---------- */
@@ -142,7 +152,16 @@ function aim() {
   return rig.object(screen, freeArea(), use, [x, y, z], back)
 }
 
+// the address that is on screen; history steps that keep it only open or close full screen
+let routed = null
+function navigate() {
+  if (location.hash !== routed) return route()
+  if (!history.state?.viewer) hideViewer()
+  else if (viewer.hidden) showViewer()
+}
+
 function route() {
+  routed = location.hash
   const asked = decodeURIComponent(location.hash.slice(1))
   const id = asked === 'blueprints' ? 'index' : asked
   const isPlain = id === 'plain' || !room
@@ -185,7 +204,7 @@ function route() {
   panel.inert = !state.open
   document.body.classList.toggle('viewing', Boolean(state.open))
   document.body.classList.toggle('diagram', Boolean(project(state.open)))
-  closeViewer()
+  hideViewer()
   document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === `#${id}`))
   hideSchematic()
   if (id === 'travel') room.globe.detail()
@@ -210,8 +229,7 @@ function route() {
 
 function pickCountry(name) {
   room.globe.select(name)
-  const slot = $('#country')
-  if (slot) slot.innerHTML = countryHTML(name)
+  for (const b of panelBody.querySelectorAll('[data-country]')) b.setAttribute('aria-pressed', b.dataset.country === name)
   const v = travel.visited.find((c) => c.name === name)
   if (v) {
     room.spin.idle = false
@@ -381,8 +399,8 @@ addEventListener('keydown', (e) => {
   stopTour()
   if (state.open || location.hash === '#plain') go('')
 })
-addEventListener('hashchange', route)
-addEventListener('popstate', route)
+addEventListener('hashchange', navigate)
+addEventListener('popstate', navigate)
 addEventListener('resize', () => {
   measure()
   if (schematic) showSchematic(schematic.project.id, 0)
@@ -446,6 +464,7 @@ async function start() {
   effects = createEffects(renderer, scene, rig.camera)
   await renderer.compileAsync(scene, rig.camera)
 
+  if (history.state?.viewer) history.replaceState(null, '')
   // The opening move: start out at the glass, then settle back into the room.
   const out = rig.flat({ x: 0, y: 0, w: screen.w, h: screen.h }, new THREE.Vector3(0.2, 1.75, -3), 1.5, 0.85)
   rig.snap(state.instant || location.hash ? rig.home(screen, look) : out)
