@@ -1,8 +1,30 @@
-// Little object sounds, synthesised in the browser so there is nothing to download.
-// No ambience for now; the owner will add music later.
+// A distant city hum and little object sounds, synthesised in the browser so there is nothing to download.
+// No rain and no music: the owner prefers the hum on its own.
 let ctx
 let master
 let muted = false
+
+// soft low noise, looped: the city far below the window
+function cityHum() {
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  let last = 0
+  for (let i = 0; i < data.length; i++) {
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02
+    data[i] = last * 3.2
+  }
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  source.loop = true
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = 420
+  filter.Q.value = 0.5
+  const level = ctx.createGain()
+  level.gain.value = 0.2
+  source.connect(filter).connect(level).connect(master)
+  source.start()
+}
 
 // Must be called from a click, which browsers require before any audio.
 export function startSound() {
@@ -14,6 +36,7 @@ export function startSound() {
   master.gain.setValueAtTime(0, ctx.currentTime)
   master.gain.linearRampToValueAtTime(muted ? 0 : 0.5, ctx.currentTime + 2.5)
   master.connect(ctx.destination)
+  cityHum()
   document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : ctx.resume()))
 }
 
