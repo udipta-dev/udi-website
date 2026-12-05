@@ -1,5 +1,6 @@
 # The built site, served by Cloudflare on its own domain. Deploy with: npm run ship
 name = "udipta"
+main = "worker/index.js"  # only the game score board; see that file
 compatibility_date = "2026-12-01"
 workers_dev = false  # one address only, so search engines see one site
 preview_urls = false
@@ -12,3 +13,9 @@ routes = [
 directory = "./dist"
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# the score board: one JSON list. No id here, so the first deploy creates the store.
+[[kv_namespaces]]
+binding = "SCORES"

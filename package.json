@@ -7,6 +7,7 @@
     "optimize": "node scripts/optimize.mjs",
     "build": "vite build && node scripts/pages.mjs",
     "preview": "vite preview --port 5179 --strictPort",
+    "api": "wrangler dev --port 8788",
     "ship": "npm run build && wrangler deploy",
     "indexnow": "node scripts/indexnow.mjs"
   },

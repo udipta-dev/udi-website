@@ -1,7 +1,8 @@
 /* Ship the Stack, inside the desk computer's window */
-.g-host { position: absolute; inset: 0; overflow: hidden; background: #000308; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.g-host { position: absolute; inset: 0; overflow: hidden; background: #000308; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .g-host[data-phase='run'] { cursor: pointer; }
-.g-host canvas { display: block; width: 100%; height: 100%; }
+.g-host canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.g-host[data-phase='run'] { touch-action: none; }
 /* faint scan lines and darkened corners, like a tube screen */
 .g-host::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(120, 240, 255, 0.045) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 2, 6, 0.7) 100%); }
 .g-hud { position: absolute; inset: 14px 16px auto; z-index: 1; display: grid; justify-items: center; gap: 6px; pointer-events: none; text-align: center; }
@@ -20,6 +21,24 @@
 .g-card .cta:hover { background: #8ff6ff; }
 .g-card small { display: block; margin-top: 12px; font: 11px var(--mono); color: #6fb9c9; }
 .g-over { animation-delay: 0.6s; animation-fill-mode: backwards; }
+/* the score board in the result card */
+.g-record:empty, .g-note:empty { display: none; }
+.g-card .g-record { margin-top: 8px; color: #ffb066; }
+.g-save { display: flex; gap: 8px; margin: 0 0 12px; }
+.g-save[hidden] { display: none; }
+.g-save input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid rgba(25, 230, 255, 0.55); border-radius: 3px; background: rgba(0, 20, 30, 0.85); color: #eaffff; font: 16px var(--mono); user-select: text; -webkit-user-select: text; }
+.g-save input:focus { outline: none; border-color: #19e6ff; box-shadow: 0 0 12px rgba(25, 230, 255, 0.6); }
+.g-card .g-save .cta { padding: 9px 16px; }
+.g-save .cta:disabled { opacity: 0.55; }
+.g-card .g-note { margin: 0 0 10px; font-size: 12.5px; color: #ffcf9e; }
+.g-list { margin: 0 0 14px; padding: 0; list-style: none; text-align: left; font: 13px var(--mono); }
+.g-list[hidden] { display: none; }
+.g-list li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; padding: 5px 8px; border-bottom: 1px solid rgba(25, 230, 255, 0.18); color: #bdeef7; }
+.g-list li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.g-list i { font-style: normal; color: #6fb9c9; }
+.g-list b { color: #eaffff; }
+.g-list li.me { background: rgba(255, 138, 31, 0.18); border-color: #ff8a1f; color: #ffe3c4; }
+.g-host.wide .g-over { left: auto; right: 24px; bottom: auto; top: 50%; translate: 0 -50%; width: 310px; }
 @keyframes g-pop { from { opacity: 0; transform: translateY(8px) scale(0.9); } }
 @keyframes g-rise { from { opacity: 0; transform: translateY(16px); } }
 @media (max-height: 520px) {
@@ -27,4 +46,8 @@
   .g-card h2 { font-size: 20px; }
   .g-card p { margin-bottom: 8px; font-size: 12.5px; }
   .g-card small { display: none; }
+  .g-over { max-height: calc(100% - 16px); overflow-y: auto; touch-action: pan-y; }
+  .g-over p:not(.kicker, .g-note) { display: none; }
+  .g-list li { padding: 2px 8px; font-size: 12px; }
+  .g-list li:nth-child(n + 4):not(.me) { display: none; }
 }

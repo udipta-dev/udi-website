@@ -10,6 +10,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { MONO } from './util.js'
 import { createGrid } from './stack-world.js'
+import { createBoard } from './stack-board.js'
 import './stack.css'
 
 // [name, is it AI]. AI layers are lit solid and everything else is dark glass, as in the diagrams.
@@ -58,11 +59,13 @@ export function createStack(host, { play }) {
       <p>Drop each layer of an AI system on the one below. Overhang gets cut off.</p>
       <button class="cta" data-start>Start building</button>
       <small>Tap, click or press space</small>
+      <small class="g-record"></small>
     </div>
     <div class="g-card g-over" hidden>
       <p class="kicker"></p>
       <h2></h2>
       <p></p>
+      <div class="g-board"></div>
       <button class="cta" data-start>Build again</button>
     </div>`
   const $ = (s) => host.querySelector(s)
@@ -71,6 +74,7 @@ export function createStack(host, { play }) {
   const bestEl = $('.g-best')
   const startCard = $('.g-start')
   const overCard = $('.g-over')
+  const board = createBoard($('.g-board'), $('.g-record'))
 
   let best = 0
   try {
@@ -326,10 +330,12 @@ export function createStack(host, { play }) {
     overCard.hidden = false
     host.dataset.phase = phase
     show()
+    board.over(score)
   }
 
   function start() {
     reset()
+    board.clear()
     phase = 'run'
     host.dataset.phase = phase
     startCard.hidden = overCard.hidden = true
@@ -357,7 +363,7 @@ export function createStack(host, { play }) {
   }
   const onKey = (e) => {
     if (e.code !== 'Space' && e.code !== 'Enter') return
-    if (e.target.closest?.('a, button, input, textarea')) return
+    if (e.target.closest?.('a, button, input, textarea')) return // typing a name is not playing
     e.preventDefault()
     if (!e.repeat) act()
   }
@@ -382,6 +388,7 @@ export function createStack(host, { play }) {
     composer?.setPixelRatio(renderer.getPixelRatio())
     composer?.setSize(w, h)
     camera.aspect = w / h
+    host.classList.toggle('wide', w >= 760)
     camera.updateProjectionMatrix()
   }
   const watch = new ResizeObserver(resize)
@@ -459,7 +466,7 @@ export function createStack(host, { play }) {
     let reach = 17.5 * narrow
     if (phase === 'over') {
       lift = height * 0.52 - 0.8
-      reach = Math.max(19 * narrow, height * 2.35 + 11)
+      reach = Math.max(19 * narrow, height * 2.35 + 11) * (host.classList.contains('wide') ? 1 : 1.12)
       spin += dt * 0.32
     } else if (phase === 'start') {
       lift = height * 0.62
@@ -475,7 +482,8 @@ export function createStack(host, { play }) {
     shake = Math.max(0, shake - dt * 0.7)
     camera.position.y += Math.sin(now * 0.075) * shake
     // while a card is up along the bottom, aim low so the tower stands clear above it
-    const dip = phase === 'over' ? 0.055 : camera.aspect < 1 ? 0.085 : 0.13
+    const beside = host.classList.contains('wide')
+    const dip = phase === 'over' ? (beside ? 0 : 0.17) : camera.aspect < 1 ? 0.085 : 0.13
     aimAt += ((phase === 'run' ? 0.5 : -reachNow * dip) - aimAt) * k
     camera.lookAt(focus.x, focus.y + aimAt, focus.z)
 
@@ -503,6 +511,7 @@ export function createStack(host, { play }) {
   return {
     destroy() {
       cancelAnimationFrame(frame)
+      board.clear()
       watch.disconnect()
       host.removeEventListener('pointerdown', onPointer)
       host.removeEventListener('click', onClick)
