@@ -5,6 +5,7 @@ export const profile = {
   name: 'Udipta Basumatari',
   line: 'I take AI into enterprises, and build my own.',
   place: 'Singapore',
+  email: 'udipta.basumatari@gmail.com',
   intro:
     'Two sides of the same job. At Adobe I help distribute AI products to enterprises, as an Expert Solution Consultant on Experience Platform, agentic AI with CX Enterprise Coworker and generative AI with Firefly. On my own I build them, end to end. 16+ years in ad and marketing technology, and co-founder of the streaming platform NK BigStar.',
   links: [

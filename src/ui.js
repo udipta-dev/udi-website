@@ -41,7 +41,9 @@ const countryList = () =>
       .join('')}</ul>`)
     .join('')
 
-const hello = () => `<p>Building something with AI, or trying to get it into the market? Say hello.</p><p class="links">${profile.links.map(link).join(' ')}</p>`
+const hello = () => `<p>Building something with AI, or trying to get it into the market? Say hello.</p><p class="links">${mailButton()}</p><p class="links">${profile.links.map(link).join(' ')}</p>`
+// opens the visitor's own mail app with the address filled in; the address is the label so it can be copied too
+export const mailButton = () => `<a class="cta mail" href="mailto:${profile.email}">✉ ${profile.email}</a>`
 
 export function panelHTML(id) {
   const p = project(id)

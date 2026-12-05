@@ -73,7 +73,7 @@ export function head({ url, title, description, image = '/og.jpg', data }) {
 const nav = `<header class="plain-head"><a href="/" class="brand">${profile.name}</a>
   <nav class="site-nav"><a href="/about/">About</a><a href="/career/">Career</a><a href="/projects/">Projects</a><a href="/talks/">Talks</a><a href="/photos/">Photos</a><a class="cta ghost" href="/">Enter the 3D room</a></nav></header>`
 
-const footer = `<footer class="site-foot"><p>${profile.name} · ${profile.place} · ${profile.links.map((l) => `<a href="${l.url}" rel="me">${l.label}</a>`).join(' · ')} · <a href="https://github.com/udipta-dev" rel="me">GitHub</a></p></footer>`
+const footer = `<footer class="site-foot"><p>${profile.name} · ${profile.place} · <a href="mailto:${profile.email}">${profile.email}</a> · ${profile.links.map((l) => `<a href="${l.url}" rel="me">${l.label}</a>`).join(' · ')} · <a href="https://github.com/udipta-dev" rel="me">GitHub</a></p></footer>`
 
 // Plain questions and plain answers, for answer engines and for people in a hurry.
 const names = (list) => list.map((p) => p.title).join(', ')
@@ -85,7 +85,7 @@ export const faq = [
   ['Where has Udipta Basumatari spoken?', talks.map((t) => `${t.event}${t.year ? ` (${t.year})` : ''}`).join('; ') + '.'],
   ['Which AI systems has Udipta Basumatari worked with?', career.filter((c) => c.ai).map((c) => `${c.org} (${c.when}): ${c.ai}`).join('. ') + '.'],
   ['Which countries has Udipta Basumatari visited?', `${travel.total} countries travelled, and resident of ${travel.resident}. Travelled: ${travel.visited.filter((v) => !v.pinOnly).map((v) => v.name).sort().join(', ')}.`],
-  ['How can I get in touch?', 'Through LinkedIn at linkedin.com/in/udiptab. Photographs are on Instagram as @thelandloper_.'],
+  ['How can I get in touch?', `By email at ${profile.email}, or through LinkedIn at linkedin.com/in/udiptab. Photographs are on Instagram as @thelandloper_.`],
 ]
 const faqHTML = `<section><h2>Questions and answers</h2>${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}</section>`
 
@@ -228,7 +228,7 @@ ${career.map((c) => `- ${c.when}: ${c.role}, ${c.org}${c.ai ? ` (${c.ai})` : ''}
 ## Facts
 - Based in ${profile.place}
 - ${travel.total} countries travelled, resident of ${travel.resident}
-- Contact: ${profile.links[0].url}
+- Contact: ${profile.email}, ${profile.links[0].url}
 `
 
 export const notFound = (css) =>

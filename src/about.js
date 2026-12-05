@@ -1,7 +1,7 @@
 // The one page about the person. Used on the middle screen and at the top of the plain site.
 import './about.css'
 import { profile, projects, career, education, talks, travel } from './content.js'
-import { talkDetail } from './ui.js'
+import { talkDetail, mailButton } from './ui.js'
 
 const stats = [
   { n: 16, after: '+', label: 'years in ad and marketing technology' },
@@ -36,7 +36,7 @@ export function aboutHTML() {
         <h2>${profile.name}</h2>
         <p class="ab-line">${profile.line}</p>
         <p>${profile.intro}</p>
-        <p class="links">${profile.links.map((l) => `<a class="cta" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join(' ')}</p>
+        <p class="links">${mailButton()} ${profile.links.map((l) => `<a class="cta" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join(' ')}</p>
       </div>
     </header>
 
