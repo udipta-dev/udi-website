@@ -1,14 +1,18 @@
 // Ship the Stack: the mini game on the desk computer. One tap drops a layer of an AI system onto the
-// tower; whatever overhangs is sliced off. Loaded only when somebody opens it.
+// tower; whatever overhangs is sliced off. Drawn as a neon grid city. Loaded only when somebody opens it.
 import * as THREE from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { SANS, MONO } from './util.js'
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
+import { MONO } from './util.js'
+import { createGrid } from './stack-world.js'
 import './stack.css'
 
-// [name, is it AI]. AI layers are solid light and everything else is dark glass, as in the diagrams.
+// [name, is it AI]. AI layers are lit solid and everything else is dark glass, as in the diagrams.
 const LAYERS = [
   ['Data', false], ['Pipelines', false], ['Identity', false], ['Embeddings', true], ['Retrieval', true], ['Model', true],
   ['Prompts', false], ['AI agent', true], ['Tools', false], ['Memory', true], ['Guardrails', false], ['Evals', false],
@@ -23,70 +27,22 @@ const REACH = 4.4 // how far a sliding layer travels either side
 const SLACK = 0.17 // closer than this counts as perfect
 const BEST = 'stack-best'
 
-const ICE = new THREE.Color('#eef2ff')
-
 function labelTexture(text, ai) {
   const c = document.createElement('canvas')
   c.width = 512
   c.height = 80
   const g = c.getContext('2d')
-  g.font = `600 40px ${MONO}`
+  g.font = `700 40px ${MONO}`
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.fillStyle = ai ? '#0b1224' : '#e8eeff'
+  g.shadowColor = ai ? 'rgba(0, 20, 30, 0.9)' : '#19e6ff'
+  g.shadowBlur = ai ? 6 : 12
+  g.fillStyle = ai ? '#ffffff' : '#a8f6ff'
   g.fillText(text.toUpperCase(), 256, 42, 490)
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = 4
   return t
-}
-
-// dusk behind the towers: ink overhead, a violet glow low on the horizon
-function sky() {
-  const c = document.createElement('canvas')
-  c.width = 4
-  c.height = 512
-  const g = c.getContext('2d')
-  const fade = g.createLinearGradient(0, 0, 0, 512)
-  for (const [at, colour] of [[0, '#03050c'], [0.34, '#0a1130'], [0.6, '#2a2361'], [0.76, '#4a2a63'], [0.9, '#131236'], [1, '#05070f']]) fade.addColorStop(at, colour)
-  g.fillStyle = fade
-  g.fillRect(0, 0, 4, 512)
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
-}
-
-// a ring of dark towers with lit windows, far below the build
-function skyline() {
-  const c = document.createElement('canvas')
-  c.width = 64
-  c.height = 256
-  const g = c.getContext('2d')
-  g.fillStyle = '#070b17'
-  g.fillRect(0, 0, 64, 256)
-  for (let y = 6; y < 250; y += 8) {
-    for (let x = 6; x < 58; x += 9) {
-      if (Math.random() > 0.27) continue
-      g.fillStyle = Math.random() > 0.8 ? '#ffd9a0' : '#8fb2ff'
-      g.globalAlpha = 0.25 + Math.random() * 0.7
-      g.fillRect(x, y, 4, 4)
-    }
-  }
-  const map = new THREE.CanvasTexture(c)
-  map.colorSpace = THREE.SRGBColorSpace
-  const count = 120
-  const geo = new THREE.BoxGeometry(1, 1, 1)
-  geo.translate(0, 0.5, 0)
-  const city = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map, fog: true }), count)
-  const m = new THREE.Matrix4()
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2 + Math.random() * 0.05
-    const r = 17 + Math.random() * 22
-    const w = 1.4 + Math.random() * 2.2
-    m.makeScale(w, 3 + Math.random() * Math.random() * 15, w).setPosition(Math.cos(a) * r, -17, Math.sin(a) * r)
-    city.setMatrixAt(i, m)
-  }
-  return city
 }
 
 export function createStack(host, { play }) {
@@ -128,48 +84,62 @@ export function createStack(host, { play }) {
   host.prepend(renderer.domElement)
 
   const scene = new THREE.Scene()
-  scene.background = sky()
-  scene.fog = new THREE.Fog('#141238', 26, 66)
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200)
-  scene.add(new THREE.HemisphereLight('#b9ccff', '#05060c', 1.15))
-  const sun = new THREE.DirectionalLight('#ffffff', 1.5)
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 260)
+  scene.add(new THREE.HemisphereLight('#9ff4ff', '#00060a', 1.4))
+  const sun = new THREE.DirectionalLight('#ffffff', 1.1)
   sun.position.set(3, 8, 5)
   scene.add(sun)
 
-  const city = skyline()
-  scene.add(city)
+  // the city, the grid floor and everything that moves on it
+  const world = createGrid(scene)
 
-  const motes = new THREE.BufferGeometry()
-  const dots = new Float32Array(420 * 3)
-  for (let i = 0; i < 420; i++) dots.set([(Math.random() - 0.5) * 34, Math.random() * 40 - 8, (Math.random() - 0.5) * 34], i * 3)
-  motes.setAttribute('position', new THREE.BufferAttribute(dots, 3))
-  const dust = new THREE.Points(motes, new THREE.PointsMaterial({ color: '#9db8ff', size: 0.055, transparent: true, opacity: 0.7, depthWrite: false }))
-  scene.add(dust)
-
-  const floor = new THREE.GridHelper(70, 70, '#2c4a8c', '#14213f')
-  floor.position.y = -17
-  scene.add(floor)
+  // neon lines: a crisp core and a wide faint copy, so they glow even where bloom is off
+  const neon = (color, width, opacity = 1) =>
+    new LineMaterial({ color, linewidth: width, transparent: true, opacity, depthWrite: false, blending: opacity < 1 ? THREE.AdditiveBlending : THREE.NormalBlending })
+  const LINES = {
+    glass: [neon('#12b9d6', 1.5), neon('#19e6ff', 6, 0.07)],
+    ai: [neon('#a9f4ff', 1.6), neon('#4ff0ff', 7, 0.09)],
+    hot: [neon('#ffb057', 2.4), neon('#ff7a00', 10, 0.22)],
+  }
 
   const unit = new THREE.BoxGeometry(1, 1, 1)
-  const edges = new THREE.EdgesGeometry(unit)
+  const box = new THREE.EdgesGeometry(unit)
+  const edgeGeo = new LineSegmentsGeometry().setPositions(box.attributes.position.array)
+  box.dispose()
+  // a light strip that runs round the middle of each layer
+  const o = 0.503
+  const stripeGeo = new LineSegmentsGeometry().setPositions([-o, -0.2, o, o, -0.2, o, o, -0.2, o, o, -0.2, -o, o, -0.2, -o, -o, -0.2, -o, -o, -0.2, -o, -o, -0.2, o])
+  const shardGeo = new THREE.BoxGeometry(0.13, 0.13, 0.13)
+  const shardHot = new THREE.MeshBasicMaterial({ color: '#ff9a2e', toneMapped: false })
+  const shardIce = new THREE.MeshBasicMaterial({ color: '#8ff6ff', toneMapped: false })
+  const keep = new Set([unit, edgeGeo, stripeGeo, shardGeo, shardHot, shardIce, ...Object.values(LINES).flat()])
+
   const tower = new THREE.Group()
   scene.add(tower)
 
-  // the glass layers drift from blue through violet to teal as the tower rises, so height reads as colour
-  const tint = (index, sat, light) => new THREE.Color().setHSL(0.63 + Math.sin(Math.max(0, index) / 7) * 0.13, sat, light, THREE.SRGBColorSpace)
+  function light(layer, kind) {
+    layer.userData.lines.forEach((line, i) => (line.material = LINES[kind][i % 2]))
+  }
 
-  // one layer: a box, its bright outline and, once it has landed, its name on the front face
+  // one layer: a box, its neon outline and, once it has landed, its name on the front face
   function slab(w, d, index) {
     const [name, ai] = index < 0 ? ['', false] : LAYERS[index % LAYERS.length]
     const group = new THREE.Group()
     const mat = ai
-      ? new THREE.MeshStandardMaterial({ color: '#c9d4fb', emissive: '#9fb2f5', emissiveIntensity: 0.28, roughness: 0.35 })
-      : new THREE.MeshStandardMaterial({ color: tint(index, 0.62, 0.3), emissive: tint(index, 0.7, 0.2), emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.35 })
+      ? new THREE.MeshStandardMaterial({ color: '#064556', emissive: '#08778d', emissiveIntensity: 0.34, roughness: 0.45 })
+      : new THREE.MeshStandardMaterial({ color: '#052632', emissive: '#01141c', emissiveIntensity: 1, roughness: 0.2, metalness: 0.4 })
     const body = new THREE.Mesh(unit, mat)
-    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: ICE, transparent: true, opacity: ai ? 0.9 : 0.55 }))
-    body.add(line)
+    const kind = ai ? 'ai' : 'glass'
+    const lines = []
+    for (const geo of index < 0 ? [edgeGeo] : [edgeGeo, stripeGeo]) {
+      for (let i = 0; i < 2; i++) {
+        const line = new LineSegments2(geo, LINES[kind][i])
+        lines.push(line)
+        body.add(line)
+      }
+    }
     group.add(body)
-    group.userData = { body, mat, name, ai, size: new THREE.Vector3(w, TALL, d) }
+    group.userData = { body, mat, name, ai, kind, lines, base: mat.emissiveIntensity, size: new THREE.Vector3(w, TALL, d) }
     body.scale.copy(group.userData.size)
     return group
   }
@@ -183,16 +153,17 @@ export function createStack(host, { play }) {
       new THREE.PlaneGeometry(width, width / 6.4),
       new THREE.MeshBasicMaterial({ map: labelTexture(name, ai), transparent: true, depthWrite: false, toneMapped: false }),
     )
-    tag.position.z = size.z / 2 + 0.006
+    tag.position.set(0, 0.07, size.z / 2 + 0.008)
     layer.add(tag)
-    layer.userData.tag = tag
   }
 
   function discard(object) {
-    object.traverse((o) => {
-      if (o.geometry && o.geometry !== unit && o.geometry !== edges) o.geometry.dispose()
-      o.material?.map?.dispose()
-      o.material?.dispose()
+    object.traverse((child) => {
+      if (child.geometry && !keep.has(child.geometry)) child.geometry.dispose()
+      if (child.material && !keep.has(child.material)) {
+        child.material.map?.dispose()
+        child.material.dispose()
+      }
     })
     object.removeFromParent()
   }
@@ -200,6 +171,7 @@ export function createStack(host, { play }) {
   let stack = []
   let falling = []
   let rings = []
+  let shards = []
   let moving = null
   let phase = 'start' // start, run, over
   let score = 0
@@ -213,11 +185,23 @@ export function createStack(host, { play }) {
   let reachNow = 12
   let aimAt = -2
 
+  // what gets cut off breaks up into little cubes of light
+  function derez(centre, size, count, material) {
+    for (let i = 0; i < count; i++) {
+      const bit = new THREE.Mesh(shardGeo, material)
+      bit.position.set(centre.x + (Math.random() - 0.5) * size.x, centre.y + (Math.random() - 0.5) * size.y, centre.z + (Math.random() - 0.5) * size.z)
+      const out = bit.position.clone().sub(centre)
+      tower.add(bit)
+      shards.push({ obj: bit, v: new THREE.Vector3(out.x * 2.4 + (Math.random() - 0.5) * 2, Math.random() * 3.5, out.z * 2.4 + (Math.random() - 0.5) * 2), age: 0, life: 0.6 + Math.random() * 0.8 })
+    }
+  }
+
   function reset() {
-    ;[...stack, ...falling.map((f) => f.obj), ...rings.map((r) => r.obj), moving].filter(Boolean).forEach(discard)
+    ;[...stack, ...falling.map((f) => f.obj), ...rings.map((r) => r.obj), ...shards.map((s) => s.obj), moving].filter(Boolean).forEach(discard)
     stack = []
     falling = []
     rings = []
+    shards = []
     moving = null
     score = combo = perfects = 0
     const base = slab(SIZE, SIZE, -1)
@@ -240,6 +224,7 @@ export function createStack(host, { play }) {
     const { size } = top.userData
     const axis = score % 2 ? 'z' : 'x'
     moving = slab(size.x, size.z, score)
+    light(moving, 'hot') // the one in play burns orange until it lands
     moving.position.set(top.position.x, stack.length * TALL, top.position.z)
     moving.userData.axis = axis
     moving.userData.from = top.position[axis]
@@ -258,10 +243,9 @@ export function createStack(host, { play }) {
 
   function ring(layer) {
     const { size } = layer.userData
-    const obj = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x, 0.01, size.z)),
-      new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true }),
-    )
+    const w = size.x / 2, d = size.z / 2
+    const geo = new LineSegmentsGeometry().setPositions([-w, 0, d, w, 0, d, w, 0, d, w, 0, -d, w, 0, -d, -w, 0, -d, -w, 0, -d, -w, 0, d])
+    const obj = new LineSegments2(geo, new LineMaterial({ color: '#ffffff', linewidth: 3, transparent: true, depthWrite: false }))
     obj.position.copy(layer.position)
     obj.position.y -= TALL / 2
     tower.add(obj)
@@ -290,24 +274,29 @@ export function createStack(host, { play }) {
       side[axis] = width - cut
       layer.position[axis] = top.position[axis] + off / 2
       const piece = slab(side.x, side.z, score)
+      light(piece, 'hot')
       piece.userData.size[axis] = cut
       piece.userData.body.scale[axis] = cut
       piece.position.copy(layer.position)
       piece.position[axis] = top.position[axis] + (Math.sign(off) * width) / 2 + off / 2
       tower.add(piece)
       falling.push({ obj: piece, v: new THREE.Vector3(axis === 'x' ? Math.sign(off) * 1.4 : 0, 0, axis === 'z' ? Math.sign(off) * 1.4 : 0), turn: new THREE.Vector3(axis === 'z' ? Math.sign(off) * 2.4 : 0, 0, axis === 'x' ? -Math.sign(off) * 2.4 : 0) })
+      derez(piece.position, piece.userData.size, Math.round(8 + cut * 14), shardHot)
     }
     layer.userData.body.scale.copy(side)
+    light(layer, layer.userData.kind)
     brand(layer)
     stack.push(layer)
     moving = null
     score++
     shake = perfect ? 0.05 : 0.09
+    layer.userData.flash = perfect ? 1 : 0.45
     if (perfect) {
       ring(layer)
-      layer.userData.flash = 1
+      derez(layer.position, side, 10, shardIce)
       play('perfect', Math.min(combo, 8))
     } else play('place')
+    world.pulse(perfect ? 1 : 0.45)
     const name = layer.userData.name
     if (MILESTONES[score]) say(MILESTONES[score], true)
     else say(perfect ? `${name} · perfect${combo > 1 ? ` x${combo}` : ''}` : name, perfect)
@@ -316,9 +305,8 @@ export function createStack(host, { play }) {
   }
 
   function fail() {
-    const axis = moving.userData.axis
-    const way = Math.sign(moving.position[axis] - stack.at(-1).position[axis])
-    falling.push({ obj: moving, v: new THREE.Vector3(axis === 'x' ? way : 0, 0, axis === 'z' ? way : 0), turn: new THREE.Vector3(axis === 'z' ? way * 1.8 : 0, 0.6, axis === 'x' ? -way * 1.8 : 0) })
+    derez(moving.position, moving.userData.size, 90, shardHot)
+    discard(moving)
     moving = null
     phase = 'over'
     overAt = performance.now()
@@ -382,7 +370,7 @@ export function createStack(host, { play }) {
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 })
     composer = new EffectComposer(renderer, target)
     composer.addPass(new RenderPass(scene, camera))
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.36, 0.45, 0.78))
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.42, 0.42, 0.56))
     composer.addPass(new OutputPass())
   }
 
@@ -420,7 +408,7 @@ export function createStack(host, { play }) {
 
   function tick(now) {
     frame = requestAnimationFrame(tick)
-    const dt = Math.min((now - last) / 1000, 0.05)
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05))
     last = now
 
     if (moving) {
@@ -439,9 +427,20 @@ export function createStack(host, { play }) {
       discard(f.obj)
       return false
     })
+    shards = shards.filter((s) => {
+      s.age += dt
+      s.v.y -= 9 * dt
+      s.obj.position.addScaledVector(s.v, dt)
+      s.obj.rotation.x += dt * 5
+      s.obj.rotation.y += dt * 4
+      s.obj.scale.setScalar(Math.max(0.001, 1 - s.age / s.life))
+      if (s.age < s.life) return true
+      discard(s.obj)
+      return false
+    })
     rings = rings.filter((r) => {
       r.age += dt
-      r.obj.scale.setScalar(1 + r.age * 1.5)
+      r.obj.scale.setScalar(1 + r.age * 1.7)
       r.obj.material.opacity = Math.max(0, 1 - r.age / 0.7)
       if (r.age < 0.7) return true
       discard(r.obj)
@@ -450,7 +449,7 @@ export function createStack(host, { play }) {
     for (const layer of stack.slice(-4)) {
       if (!layer.userData.flash) continue
       layer.userData.flash = Math.max(0, layer.userData.flash - dt * 2.4)
-      layer.userData.mat.emissiveIntensity = (layer.userData.ai ? 0.28 : 0.55) + layer.userData.flash * (layer.userData.ai ? 0.22 : 1.7)
+      layer.userData.mat.emissiveIntensity = layer.userData.base + layer.userData.flash * (layer.userData.ai ? 0.35 : 4)
     }
 
     // the camera climbs with the build, and at the end steps back to take the whole thing in
@@ -473,9 +472,6 @@ export function createStack(host, { play }) {
     const a = Math.PI / 4 + spin
     eye.set(Math.sin(a) * 0.82, 0.6, Math.cos(a) * 0.82).normalize().multiplyScalar(reachNow)
     camera.position.copy(focus).add(eye)
-    // the haze stays behind the build however far back the camera stands
-    scene.fog.near = reachNow + 8
-    scene.fog.far = reachNow + 50
     shake = Math.max(0, shake - dt * 0.7)
     camera.position.y += Math.sin(now * 0.075) * shake
     // while a card is up along the bottom, aim low so the tower stands clear above it
@@ -483,11 +479,7 @@ export function createStack(host, { play }) {
     aimAt += ((phase === 'run' ? 0.5 : -reachNow * dip) - aimAt) * k
     camera.lookAt(focus.x, focus.y + aimAt, focus.z)
 
-    // the city and the dust drift down as the tower gains height
-    city.position.y = Math.max(0, focus.y * 0.72)
-    floor.position.y = -17 + city.position.y
-    dust.position.y = focus.y * 0.85 + ((now / 1500) % 1) * 0.4
-    dust.rotation.y = now / 90000
+    world.update(now / 1000, dt, focus.y, reachNow)
 
     if (composer) composer.render()
     else renderer.render(scene, camera)
@@ -498,6 +490,7 @@ export function createStack(host, { play }) {
     window.__stack = {
       state: () => ({ phase, score, offset: moving ? moving.position[moving.userData.axis] - moving.userData.from : null }),
       act,
+      info: () => ({ ...renderer.info.memory }),
       // put the sliding layer a chosen distance from perfect and drop it, so tests can play
       place(offset) {
         if (!moving) return
@@ -516,8 +509,8 @@ export function createStack(host, { play }) {
       removeEventListener('keydown', onKey)
       reset()
       stack.forEach(discard)
-      city.material.map.dispose()
-      scene.background.dispose()
+      world.destroy()
+      keep.forEach((thing) => thing.dispose())
       composer?.passes.forEach((p) => p.dispose?.())
       composer?.dispose()
       renderer.dispose()
