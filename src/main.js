@@ -41,7 +41,7 @@ const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Play: Sh
 const spotFor = (id) => (id === 'rank' ? 'btc' : id)
 
 /* ---------- navigation ---------- */
-const NAV = [['about', 'About'], ['career', 'Career'], ['index', 'Projects'], ['guess', 'Play'], ['photos', 'Photos'], ['travel', 'Travel'], ['talks', 'Talks'], ['contact', 'Say hello']]
+const NAV = [['about', 'About'], ['career', 'Career'], ['index', 'Projects'], ['stack', 'Play'], ['guess', 'Where was I?'], ['photos', 'Photos'], ['travel', 'Travel'], ['talks', 'Talks'], ['contact', 'Say hello']]
 $('#nav').innerHTML = NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')
 $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
