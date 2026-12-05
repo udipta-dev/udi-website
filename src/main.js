@@ -573,31 +573,15 @@ function nudge(now) {
   }
 }
 
-// Phones cannot hover, so the markers nearest the middle say what they are.
-function nameDots(shown) {
-  const taken = []
-  const on = state.entered && !state.open && (!finePointer || screen.w < 700)
-  for (const h of shown.sort((a, b) => Math.abs(a.x - screen.w / 2) - Math.abs(b.x - screen.w / 2))) {
-    const half = label(h.id).length * 3.5 + 12
-    const fits = on && h.seen && taken.length < 3 && h.x - half > 4 && h.x + half < screen.w - 4 && h.y > 108 && h.y < screen.h - 130
-    const clear = fits && taken.every((t) => Math.abs(t.x - h.x) > t.half + half + 4 || Math.abs(t.y - h.y) > 30)
-    if (clear) taken.push({ x: h.x, y: h.y, half })
-    h.el.classList.toggle('named', clear)
-  }
-}
-
 function placeHotspots() {
-  const shown = []
-  for (const { id, el, dot } of hotspots) {
+  for (const { el, dot } of hotspots) {
     projected.copy(dot).project(rig.camera)
     const x = ((projected.x + 1) / 2) * screen.w
     const y = ((1 - projected.y) / 2) * screen.h
     const seen = projected.z < 1 && x > 8 && x < screen.w - 8 && y > 40 && y < screen.h - 40
     el.style.transform = `translate(${x}px, ${y}px)`
     el.style.visibility = seen ? 'visible' : 'hidden'
-    shown.push({ id, el, x, y, seen })
   }
-  nameDots(shown)
 }
 
 const ray = new THREE.Raycaster()
