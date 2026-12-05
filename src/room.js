@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { canvasTexture, rng, SANS, MONO } from './util.js'
 import { createGlobe, facingRotation } from './globe.js'
 import { createCity } from './city.js'
+import { createDrops } from './glass.js'
 import { profile } from './content.js'
 
 const BASE = '/room/web/'
@@ -36,8 +37,9 @@ export async function buildRoom(scene, renderer, onProgress) {
   const manager = new THREE.LoadingManager()
   manager.onProgress = (_, done, total) => onProgress?.(done / total)
   const textures = new THREE.TextureLoader(manager)
+  // files from the site root keep their plain address, so one already on the page is not fetched twice
   const load = (file, colour = true) =>
-    textures.loadAsync(`${file.startsWith('/') ? '' : BASE + HALF}${file}?v=${VERSION}`).then((t) => {
+    textures.loadAsync(file.startsWith('/') ? file : `${BASE + HALF}${file}?v=${VERSION}`).then((t) => {
       t.anisotropy = renderer.capabilities.getMaxAnisotropy()
       if (colour) t.colorSpace = THREE.SRGBColorSpace
       return t
@@ -185,6 +187,7 @@ export async function buildRoom(scene, renderer, onProgress) {
   rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3))
   const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#b7ccff', transparent: true, opacity: 0.16, depthWrite: false }))
   rain.frustumCulled = false
+  rain.userData.faint = true
   scene.add(rain)
 
   // Beads of water sitting on the pane itself.
@@ -206,7 +209,9 @@ export async function buildRoom(scene, renderer, onProgress) {
     new THREE.MeshBasicMaterial({ map: beads, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }),
   )
   pane.position.set((glass.x0 + glass.x1) / 2, (glass.y0 + glass.y1) / 2, glass.z - 0.05)
+  pane.userData.faint = true
   scene.add(pane)
+  const water = createDrops(scene, glass, layout.backdrop, city.uniforms)
 
   /* ---------- screens ---------- */
   function screen(info, w, h, draw) {
@@ -390,6 +395,7 @@ export async function buildRoom(scene, renderer, onProgress) {
   dustGeo.setAttribute('position', new THREE.BufferAttribute(home.slice(), 3))
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: dot, color: '#cfe3ff', size: 0.011, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
   dust.frustumCulled = false
+  dust.userData.faint = true
   scene.add(dust)
 
   /* ---------- motion ---------- */
@@ -416,6 +422,7 @@ export async function buildRoom(scene, renderer, onProgress) {
         material.color.copy(material.userData.base).multiplyScalar(lift * (1 - dim * (glow ? 0.45 : 0.6)))
       }
       city.update(t, dim, dt)
+      water.update(t, dim)
       main.material.color.setScalar(1 - dim * 0.82)
       side.material.color.setScalar((1 - dim * 0.82) * (1 + (heat.btc ?? 0) * 0.25))
 

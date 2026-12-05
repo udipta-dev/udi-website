@@ -109,6 +109,7 @@ export function createCity(scene, map, back, glow) {
   const lights = [] // everything additive, so it can all fade when a diagram takes the window
   const dot = (position, color, size, opacity = 1, parent = scene) => {
     const s = glow(position, color, size, opacity, parent)
+    s.userData.faint = true // too small to show in the desk top
     const light = { s, base: opacity, k: 1 }
     lights.push(light)
     return light
