@@ -1,0 +1,27 @@
+/* Ship the Stack, inside the desk computer's window */
+.g-host { position: absolute; inset: 0; overflow: hidden; background: #05070f; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.g-host[data-phase='run'] { cursor: pointer; }
+.g-host canvas { display: block; width: 100%; height: 100%; }
+.g-hud { position: absolute; inset: 14px 16px auto; display: grid; justify-items: center; gap: 6px; pointer-events: none; text-align: center; }
+.g-score { font: 700 clamp(44px, 9vmin, 76px)/1 var(--sans); letter-spacing: -0.02em; color: #fff; text-shadow: 0 0 26px rgba(150, 180, 255, 0.75); }
+.g-host[data-phase='start'] .g-score, .g-host[data-phase='over'] .g-score { visibility: hidden; }
+.g-layer { min-height: 22px; font: 600 13px/22px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #b9c8ee; }
+.g-layer.strong { color: #fff; text-shadow: 0 0 14px rgba(170, 195, 255, 0.95); }
+.g-layer.pop { animation: g-pop 0.35s cubic-bezier(0.2, 0.9, 0.2, 1.3); }
+.g-best { position: absolute; top: 2px; right: 0; font: 12px var(--mono); color: #8d9cc4; }
+.g-card { position: absolute; left: 50%; bottom: clamp(16px, 5%, 44px); translate: -50% 0; width: min(380px, calc(100% - 32px)); padding: 20px 22px 18px; border-radius: 18px; border: 1px solid rgba(190, 210, 255, 0.24); background: rgba(10, 15, 32, 0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); text-align: center; animation: g-rise 0.45s cubic-bezier(0.2, 0.85, 0.2, 1); }
+.g-card[hidden] { display: none; }
+.g-card .kicker { margin: 0 0 4px; }
+.g-card h2 { margin: 0 0 6px; font-size: 28px; }
+.g-card p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #cdd7f2; }
+.g-card .cta { cursor: pointer; font: inherit; font-weight: 600; }
+.g-card small { display: block; margin-top: 10px; font: 11px var(--mono); color: #8d9cc4; }
+.g-over { animation-delay: 0.5s; animation-fill-mode: backwards; }
+@keyframes g-pop { from { opacity: 0; transform: translateY(8px) scale(0.9); } }
+@keyframes g-rise { from { opacity: 0; transform: translateY(16px); } }
+@media (max-height: 520px) {
+  .g-card { padding: 12px 16px; }
+  .g-card h2 { font-size: 20px; }
+  .g-card p { margin-bottom: 8px; font-size: 12.5px; }
+  .g-card small { display: none; }
+}

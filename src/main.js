@@ -37,7 +37,7 @@ const layer = $('#hotspots')
 const panel = $('#panel')
 const panelBody = $('#panel-body')
 const plain = $('#plain')
-const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Browse projects' : spots.find((s) => s.id === id)?.label ?? project(id)?.title)
+const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Play: Ship the Stack' : spots.find((s) => s.id === id)?.label ?? project(id)?.title)
 const spotFor = (id) => (id === 'rank' ? 'btc' : id)
 
 /* ---------- navigation ---------- */
@@ -63,7 +63,7 @@ const game = createGame(panelBody, {
     turnTo(answer)
   },
 })
-const browser = createBrowser($('#browser'))
+const browser = createBrowser($('#browser'), { play })
 
 const go = (id) => {
   if (id) location.hash = id
@@ -99,6 +99,7 @@ function measure() {
   document.body.classList.toggle('full', full)
   document.documentElement.style.setProperty('--panel', `${screen.panel}px`)
   renderer?.setSize(screen.w, screen.h)
+  if (state?.covered) state.covered = performance.now() / 1000 // a resized room needs drawing again
   effects?.resize()
 }
 
@@ -294,7 +295,7 @@ function route() {
     document.body.classList.remove('viewing')
     return
   }
-  const own = id === 'about' || id === 'career' || id === 'photos' // pages with their own tab on the middle screen
+  const own = id === 'about' || id === 'career' || id === 'photos' || id === 'stack' // pages with their own tab on the middle screen
   const screenPage = id === 'index' || own || id.startsWith('screen-')
   state.browsing = screenPage
   if (screenPage) {
@@ -307,11 +308,14 @@ function route() {
     document.body.classList.add('viewing')
     document.body.classList.remove('diagram')
     browser.show(own ? id : id.startsWith('screen-') ? id.slice(7) : null)
+    // once the game covers the room, the room stops being redrawn so the game gets the whole machine
+    state.covered = id === 'stack' ? clock() : 0
     document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === (own ? `#${id}` : '#index')))
     if (wasClosed) play('open')
     return
   }
   browser.hide()
+  state.covered = 0
   const html = guessing ? gameHTML() : panelHTML(id)
   const wasOpen = state.open
   state.open = html ? id : null
@@ -508,7 +512,7 @@ addEventListener('keydown', (e) => {
 function activate(id) {
   stopTour()
   if (knocks[id]) return knock(id)
-  if (id === 'keys') return go('index')
+  if (id === 'keys') return go('stack')
   if (id === 'sound') return $('#sound').click()
   if (id === 'tour') return stepTour(0)
   go(id)
@@ -790,6 +794,7 @@ async function start() {
     const dt = Math.min(now - last, 0.1)
     last = now
     if (document.body.classList.contains('plain')) return
+    if (state.covered && now - state.covered > 1.6) return
     nudge(now)
     target = state.entered || state.instant ? aim() : out
     const arriving = now - state.enteredAt < 2.8 && !state.open

@@ -19,6 +19,7 @@ const card = (p) => `<a class="card" href="#screen-${p.id}">
 
 const home = () => `
   <div class="b-hero"><p class="kicker">${profile.name}</p><h2>${profile.line}</h2></div>
+  <a class="b-game" href="#stack"><i aria-hidden="true"><b></b><b></b><b></b></i><span><strong>Ship the Stack</strong><span>A one-tap game on this desk computer</span></span><em>Play →</em></a>
   <h3>Key work</h3><div class="cards key">${projects.filter((p) => p.key).map(card).join('')}</div>
   <h3>Also shipped</h3><div class="cards">${projects.filter((p) => !p.key).map(card).join('')}</div>
   <h3>More builds</h3><div class="cards small">${extraCards()}</div>`
@@ -40,7 +41,7 @@ const page = (p, tab) => `
   <div class="b-switch" role="tablist">${tabsFor(p).map(([id, label]) => `<button role="tab" data-view="${id}" aria-selected="${id === tab}">${label}</button>`).join('')}</div>
   <div id="b-view">${view(p, tab)}</div>`
 
-export function createBrowser(root) {
+export function createBrowser(root, { play }) {
   root.innerHTML = `
     <div class="b-window" role="dialog" aria-label="Projects" tabindex="-1">
       <div class="b-bar">
@@ -49,7 +50,7 @@ export function createBrowser(root) {
         <div class="b-address"></div>
         <a class="b-close" href="#" aria-label="Back to the room">×</a>
       </div>
-      <nav class="b-tabs" aria-label="Pages">${[['about', 'About me'], ['career', 'Career'], ['photos', 'Photos'], ['index', 'All projects'], ...projects.map((p) => [`screen-${p.id}`, p.title])].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
+      <nav class="b-tabs" aria-label="Pages">${[['about', 'About me'], ['career', 'Career'], ['photos', 'Photos'], ['stack', 'Play'], ['index', 'All projects'], ...projects.map((p) => [`screen-${p.id}`, p.title])].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
       <div class="b-body"></div>
     </div>`
   const win = root.querySelector('.b-window')
@@ -57,6 +58,26 @@ export function createBrowser(root) {
   const bar = root.querySelector('.b-address')
   const tabs = [...root.querySelectorAll('.b-tabs a')]
   let current = null
+  let game = null // the running mini game, if that page is up
+  let wanted = 0
+  const quit = () => {
+    wanted++
+    game?.destroy()
+    game = null
+    body.classList.remove('gaming')
+  }
+  const play3d = () => {
+    const ticket = wanted
+    body.classList.add('gaming')
+    body.innerHTML = '<div class="g-host"></div>'
+    import('./stack.js')
+      .then(({ createStack }) => {
+        if (ticket === wanted) game = createStack(body.firstChild, { play })
+      })
+      .catch(() => {
+        if (ticket === wanted) body.firstChild.textContent = 'The game could not load. Check the connection and reopen it.'
+      })
+  }
 
   body.addEventListener('click', (e) => {
     const button = e.target.closest('[data-view]')
@@ -66,11 +87,13 @@ export function createBrowser(root) {
   })
 
   return {
-    // id: a project id, 'about', 'career', 'photos', or nothing for the list of all projects
+    // id: a project id, 'about', 'career', 'photos', 'stack' for the game, or nothing for the list of all projects
     show(id) {
-      const own = { about: aboutHTML, career: careerHTML, photos: galleryHTML }[id]
+      quit()
+      const own = { about: aboutHTML, career: careerHTML, photos: galleryHTML, stack: () => '' }[id]
       current = id && !own ? project(id) : null
-      body.innerHTML = own ? own() : current ? page(current, tabsFor(current)[0][0]) : home()
+      if (id === 'stack') play3d()
+      else body.innerHTML = own ? own() : current ? page(current, tabsFor(current)[0][0]) : home()
       if (id === 'about') countUp(body)
       body.scrollTop = 0
       bar.textContent = own ? `udipta://${id}` : address(current)
@@ -83,6 +106,7 @@ export function createBrowser(root) {
     },
     hide() {
       if (!root.classList.contains('open')) return
+      quit()
       root.classList.remove('open')
       root.inert = true
       body.innerHTML = '' // stops any embedded site

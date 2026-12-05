@@ -54,7 +54,7 @@ function tone(from, to, length, gain, type = 'sine', delay = 0) {
   osc.stop(at + length)
 }
 
-export function play(name) {
+export function play(name, step = 0) {
   if (!ctx || muted) return
   if (name === 'hover') tone(1500, 1900, 0.06, 0.025)
   if (name === 'open') {
@@ -62,6 +62,18 @@ export function play(name) {
     tone(660, 990, 0.3, 0.05, 'sine', 0.07)
   }
   if (name === 'close') tone(520, 260, 0.18, 0.07, 'triangle')
+  if (name === 'place') tone(210, 110, 0.13, 0.12, 'triangle')
+  if (name === 'perfect') {
+    // each clean drop in a row rings a note higher
+    const base = 520 * 2 ** (step / 12 * 2)
+    tone(base, base * 1.01, 0.24, 0.09, 'sine')
+    tone(base * 1.5, base * 1.51, 0.3, 0.045, 'sine', 0.05)
+    tone(180, 100, 0.12, 0.1, 'triangle')
+  }
+  if (name === 'miss') {
+    tone(320, 60, 0.6, 0.13, 'sawtooth')
+    tone(160, 40, 0.7, 0.12, 'triangle', 0.08)
+  }
   if (name === 'mind') for (let i = 0; i < 14; i++) tone(190, 90, 0.025, 0.1, 'square', i * 0.07)
   if (name === 'clap') {
     tone(2100, 180, 0.07, 0.16, 'square', 0.35)
