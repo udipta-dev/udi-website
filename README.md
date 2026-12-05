@@ -7,6 +7,7 @@ npm install
 npm run dev     # http://localhost:5178
 npm run build   # the site plus real HTML pages, sitemap and robots, in dist/
 npm run ship    # build and deploy to udipta.com
+npm run sfx     # rebuild the sounds from the Sonniss bundle on this machine (public/sfx/ is not committed)
 ```
 
 | File | What it holds |

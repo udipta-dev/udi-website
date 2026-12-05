@@ -11,6 +11,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { MONO } from './util.js'
 import { createGrid } from './stack-world.js'
 import { createBoard } from './stack-board.js'
+import { onSound, setSound } from './sound.js'
 import './stack.css'
 
 // [name, is it AI]. AI layers are lit solid and everything else is dark glass, as in the diagrams.
@@ -48,6 +49,7 @@ function labelTexture(text, ai) {
 
 export function createStack(host, { play }) {
   host.innerHTML = `
+    <button class="g-mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12.5 5v14L7.5 14.5H4z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <div class="g-hud" aria-live="polite">
       <div class="g-score">0</div>
       <div class="g-layer"></div>
@@ -74,7 +76,21 @@ export function createStack(host, { play }) {
   const bestEl = $('.g-best')
   const startCard = $('.g-start')
   const overCard = $('.g-over')
-  const board = createBoard($('.g-board'), $('.g-record'))
+  const board = createBoard($('.g-board'), $('.g-record'), () => play('saved'))
+
+  // the game's own sound switch: the room's one is out of reach while this is up
+  const mute = $('.g-mute')
+  const unhear = onSound((on) => {
+    mute.setAttribute('aria-pressed', on)
+    mute.setAttribute('aria-label', on ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on')
+    mute.title = on ? 'Sound off' : 'Sound on'
+  })
+  mute.addEventListener('click', (e) => {
+    const on = mute.getAttribute('aria-pressed') !== 'true'
+    setSound(on)
+    if (on) play('power')
+    if (e.detail) mute.blur() // so the space bar goes back to dropping layers
+  })
 
   let best = 0
   try {
@@ -299,11 +315,16 @@ export function createStack(host, { play }) {
       ring(layer)
       derez(layer.position, side, 10, shardIce)
       play('perfect', Math.min(combo, 8))
-    } else play('place')
+    } else {
+      play('place')
+      play('slice', 0, 0.04)
+    }
     world.pulse(perfect ? 1 : 0.45)
     const name = layer.userData.name
-    if (MILESTONES[score]) say(MILESTONES[score], true)
-    else say(perfect ? `${name} · perfect${combo > 1 ? ` x${combo}` : ''}` : name, perfect)
+    if (MILESTONES[score]) {
+      say(MILESTONES[score], true)
+      play('milestone', 0, 0.2)
+    } else say(perfect ? `${name} · perfect${combo > 1 ? ` x${combo}` : ''}` : name, perfect)
     show()
     next()
   }
@@ -317,6 +338,7 @@ export function createStack(host, { play }) {
     shake = 0.2
     play('miss')
     const record = score > best
+    if (record && score) play('record', 0, 1)
     if (record) {
       best = score
       try {
@@ -342,7 +364,7 @@ export function createStack(host, { play }) {
     next()
     say('Lay the foundation')
     show()
-    play('open')
+    play('begin')
   }
 
   function act() {
@@ -511,6 +533,7 @@ export function createStack(host, { play }) {
   return {
     destroy() {
       cancelAnimationFrame(frame)
+      unhear()
       board.clear()
       watch.disconnect()
       host.removeEventListener('pointerdown', onPointer)

@@ -75,7 +75,7 @@ export function createGame(panel, { show, hold, play }) {
       const right = names.includes(country)
       const points = right ? 100 : Math.round(100 * Math.exp(-km / 2500))
       score += points
-      play(right ? 'open' : 'close')
+      play(right ? 'right' : 'wrong')
       show({ lat: alat, lon: alon, key: names[0] }, { lat, lon })
       box().querySelector('.g-ask').outerHTML = `<div class="g-answer${right ? ' right' : ''}"><strong>${p.caption}</strong><span>${right ? 'Right country!' : `${Math.round(km).toLocaleString('en')} km away`} <b>+${points}</b></span></div>
         <p class="links"><button class="cta" data-game="next">${round === ROUNDS - 1 ? 'See my score' : 'Next photo →'}</button></p>`

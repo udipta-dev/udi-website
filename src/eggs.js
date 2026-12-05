@@ -62,6 +62,7 @@ export function createEggs(stage, { play, openPhoto, instagram }) {
       localStorage.setItem(STORE, JSON.stringify([...found]))
     } catch {}
     count()
+    play('secret', 0, 1.1)
     chip.classList.remove('new')
     void chip.offsetWidth
     chip.classList.add('new')
@@ -71,7 +72,7 @@ export function createEggs(stage, { play, openPhoto, instagram }) {
   let paper
   function print() {
     mark('print')
-    play('days')
+    play('print')
     paper?.remove()
     const shots = photos.map((p, i) => ({ ...p, i })).filter((p) => !p.video)
     const p = pick(shots)
@@ -86,7 +87,7 @@ export function createEggs(stage, { play, openPhoto, instagram }) {
   // the deck tapped five times fans out, and one card turns over
   function cards() {
     mark('cards')
-    play('days')
+    play('shuffle')
     const lucky = Math.floor(Math.random() * 5)
     const [id, name] = pick(HEROES)
     const el = make(`<div class="egg-fan" role="dialog" aria-label="A card from 18 Days"><div class="fan">${[0, 1, 2, 3, 4]

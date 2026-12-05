@@ -86,6 +86,12 @@ body.sheet #panel-body { padding: 22px 20px max(24px, env(safe-area-inset-bottom
 body.sheet #close { top: 10px; right: 10px; }
 body.sheet #panel-body h2 { padding-right: 36px; }
 body.viewing:not(.sheet) #top { right: var(--panel); }
+/* beside an open panel the menu gets less room: closer set, never two lines */
+body.viewing:not(.sheet) #nav { gap: 1px; }
+body.viewing:not(.sheet) #nav a { padding: 5px 7px; font-size: 13px; white-space: nowrap; }
+@media (max-width: 1279px) { body.viewing:not(.sheet) #brand { display: none; } body.viewing:not(.sheet) #nav { margin-right: auto; } }
+/* and the sound switch stays within reach wherever the panel sits beside the room */
+body.viewing:not(.sheet, .full) #sound { display: grid; }
 
 .facts { display: flex; flex-wrap: wrap; padding: 0; margin: 12px 0 18px; list-style: none; font: 12px/1.9 var(--mono); color: #c3cde8; }
 .facts li:not(:last-child)::after { content: '/'; margin: 0 10px; color: #5d6a8c; }

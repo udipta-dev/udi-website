@@ -15,7 +15,7 @@ import { canvasTexture, SANS, MONO } from './util.js'
 import { spots, projects, travel, profile } from './content.js'
 import { panelHTML, plainHTML, project } from './ui.js'
 import { facingRotation } from './globe.js'
-import { startSound, play, toggleSound } from './sound.js'
+import { startSound, play, isOn, onSound, setSound, setAway, fetchSounds, soundOnFirstTouch } from './sound.js'
 import { createBrowser } from './browser.js'
 import { createEffects } from './effects.js'
 
@@ -39,6 +39,11 @@ const panelBody = $('#panel-body')
 const plain = $('#plain')
 const label = (id) => (id === 'btc' ? 'Market tools' : id === 'keys' ? 'Play: Ship the Stack' : spots.find((s) => s.id === id)?.label ?? project(id)?.title)
 const spotFor = (id) => (id === 'rank' ? 'btc' : id)
+// what each thing in the room sounds like when it is opened
+const VOICE = {
+  jobs: 'gauge', days: 'cards', bigstar: 'clap', btc: 'ticker', chain: 'lock', nexus: 'spark', mind: 'film', travel: 'globe', talks: 'mic', contact: 'paper',
+  index: 'screen', about: 'hello', career: 'clock', photos: 'shutter', stack: 'key',
+}
 
 /* ---------- navigation ---------- */
 const NAV = [['about', 'About'], ['career', 'Career'], ['index', 'Projects'], ['stack', 'Play'], ['guess', 'Where was I?'], ['photos', 'Photos'], ['travel', 'Travel'], ['talks', 'Talks'], ['contact', 'Say hello']]
@@ -163,9 +168,12 @@ function hideViewer() {
 }
 // Full screen is its own step in history, so the phone's back gesture closes it.
 function openViewer(step = {}) {
-  if (showViewer(step) && !history.state?.viewer) history.pushState({ viewer: true, ...step }, '')
+  if (!showViewer(step)) return
+  play(step.photo != null ? 'shutter' : 'click')
+  if (!history.state?.viewer) history.pushState({ viewer: true, ...step }, '')
 }
 function closeViewer() {
+  play('close')
   hideViewer()
   if (history.state?.viewer) history.back()
 }
@@ -174,6 +182,7 @@ function turnPhoto(by) {
   const photo = (history.state.photo + by + photos.length) % photos.length
   history.replaceState({ viewer: true, photo }, '')
   showViewer({ photo })
+  play('page')
 }
 let swipe = null
 viewer.addEventListener('pointerdown', (e) => (swipe = e.target.closest('.lb') && !e.target.closest('video') ? [e.clientX, e.clientY] : null))
@@ -194,6 +203,7 @@ function showSound(on) {
   b.setAttribute('aria-pressed', on)
   b.setAttribute('aria-label', on ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on')
 }
+onSound(showSound)
 
 // the whole display, wherever the browser allows it (iPhones do not for web pages)
 const fill = $('#fill')
@@ -287,7 +297,9 @@ function route() {
   document.body.classList.toggle('plain', isPlain)
   plain.hidden = !isPlain
   stage.inert = isPlain
+  setAway(isPlain)
   if (isPlain) {
+    state.said = null
     state.open = null
     state.browsing = false
     browser.hide()
@@ -311,9 +323,11 @@ function route() {
     // once the game covers the room, the room stops being redrawn so the game gets the whole machine
     state.covered = id === 'stack' ? clock() : 0
     document.querySelectorAll('#nav a, #rail a').forEach((a) => a.setAttribute('aria-current', a.hash === (own ? `#${id}` : '#index')))
-    if (wasClosed) play('open')
+    if (state.said !== id) play(VOICE[id] ?? (wasClosed ? 'screen' : 'click'))
+    state.said = id
     return
   }
+  state.said = null
   browser.hide()
   state.covered = 0
   const html = guessing ? gameHTML() : panelHTML(id)
@@ -346,10 +360,8 @@ function route() {
   panelBody.scrollTop = 0
   panel.setAttribute('aria-label', label(id))
   panel.focus({ preventScroll: true })
-  play('open')
-  if (spotFor(id) === 'mind') play('mind')
-  if (id === 'days') play('days')
-  if (id === 'bigstar') play('clap')
+  // the clapperboard takes a moment to snap shut
+  play(guessing ? 'globe' : (VOICE[spotFor(id)] ?? 'open'), 0, id === 'bigstar' ? 0.35 : 0)
   if (project(id)) {
     // Projects with an object get a close look at it first.
     showSchematic(id, room.layout.hotspots[spotFor(id)] && !state.instant ? CLOSE_UP : 0)
@@ -416,7 +428,7 @@ function startPing() {
     if (i >= path.length) return stopPing(`${travel.total} countries travelled`)
     pickCountry(path[i].key)
     $('#ping-now').textContent = path[i].name
-    play('hover')
+    play('pop')
     pinging = setTimeout(() => hop(i + 1), 620)
   }
   $('#ping').textContent = 'Stop'
@@ -461,7 +473,7 @@ function knock(id) {
   const k = knocks[id]
   k.n = (k.n ?? 0) + 1
   clearTimeout(k.timer)
-  play('hover')
+  play(id === 'days' ? 'page' : 'click')
   if (k.n >= k.need) {
     k.n = 0
     return k.reward()
@@ -477,12 +489,13 @@ function outThere(e) {
   if (what === 'sands') {
     eggs.mark('sands')
     room.city.party()
-    play('draw')
+    play('fireworks')
   }
   if (what === 'plane') {
     const places = travel.visited.filter((v) => !v.pinOnly && v.name !== 'Singapore')
     const v = places[Math.floor(Math.random() * places.length)]
     eggs.mark('plane')
+    play('jet')
     go('travel')
     setTimeout(() => {
       if (state.open !== 'travel' || game.active) return
@@ -514,7 +527,11 @@ function activate(id) {
   if (knocks[id]) return knock(id)
   if (id === 'keys') return go('stack')
   if (id === 'sound') return $('#sound').click()
-  if (id === 'tour') return stepTour(0)
+  if (id === 'tour') {
+    play('chair')
+    return stepTour(0)
+  }
+  if (id === 'plain') play('switch')
   go(id)
 }
 
@@ -720,6 +737,7 @@ $('#close').addEventListener('click', () => {
 })
 $('#browser').addEventListener('click', (e) => {
   if (e.target.closest('.b-close')) stopTour()
+  if (e.target.closest('[data-view]')) play('click')
 })
 $('#tour').addEventListener('click', () => {
   stopTour()
@@ -732,18 +750,19 @@ panelBody.addEventListener('click', (e) => {
   if (c) {
     stopPing()
     pickCountry(c.dataset.country)
+    play('pop')
   }
   if (e.target.closest('#ping')) {
     if (pinging) stopPing()
     else startPing()
   }
 })
+// go by what the button shows: on a first visit the same click may just have started the sound
 $('#sound').addEventListener('click', (e) => {
-  startSound()
   const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'
-  if (e.currentTarget.dataset.started) toggleSound()
-  e.currentTarget.dataset.started = '1'
-  showSound(on)
+  setSound(on)
+  showSound(isOn())
+  if (on) play('power')
 })
 
 function enter(withSound) {
@@ -754,10 +773,10 @@ function enter(withSound) {
   if (screen.w < screen.h && !reduced && !location.hash) state.nudge = clock()
   if (withSound) {
     startSound()
-    $('#sound').dataset.started = '1'
-    showSound(true)
+    play('enter')
   }
 }
+soundOnFirstTouch(() => state.entered)
 $('#enter').addEventListener('click', () => enter(true))
 
 /* ---------- start ---------- */
@@ -774,6 +793,7 @@ async function start() {
   buildHotspots()
   effects = createEffects(renderer, scene, rig.camera)
   await renderer.compileAsync(scene, rig.camera)
+  fetchSounds()
 
   if (history.state?.viewer) history.replaceState(null, '')
   // The opening move: start out at the glass, then settle back into the room.

@@ -12,7 +12,7 @@ async function call(options) {
   return body
 }
 
-export function createBoard(root, record) {
+export function createBoard(root, record, onSaved) {
   root.innerHTML = `
     <form class="g-save" hidden>
       <input name="player" maxlength="16" placeholder="Your name" aria-label="Your name for the score board" autocomplete="nickname" spellcheck="false" required>
@@ -72,6 +72,7 @@ export function createBoard(root, record) {
         localStorage.setItem(NAME, saved.name)
       } catch {}
       if (mine !== turn) return
+      onSaved?.()
       top = saved.top
       form.hidden = true
       input.blur()

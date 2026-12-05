@@ -9,3 +9,5 @@ blender/tex/bake/
 __pycache__/
 .wrangler/
 promo/
+# licensed recordings: shipped with the site, never put in the public repo (npm run sfx rebuilds them)
+public/sfx/
