@@ -236,7 +236,7 @@ function svg(project, L, cls) {
     })
     .join('')
   const height = (L.tall ? 4 * L.flow : 3 * L.cross) + 48
-  return `<svg class="schematic ${cls}" viewBox="0 0 ${L.W} ${height}" role="img" aria-label="${esc(project.title)} architecture"><g class="edges">${edges}</g>${nodes}</svg>`
+  return `<svg class="schematic ${cls}" viewBox="0 0 ${L.W} ${height}" role="img" aria-label="${esc(project.title)} architecture, in order: ${esc(order.map((n) => n.t).join(', '))}"><g aria-hidden="true"><g class="edges">${edges}</g>${nodes}</g></svg>`
 }
 
 // Both layouts are emitted; CSS shows the one that suits the screen.

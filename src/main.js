@@ -46,7 +46,8 @@ $('#nav').innerHTML = NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')
 $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
   .join('')
-plain.innerHTML = plainHTML()
+// The built page already holds this, plus questions and page links that search engines must keep seeing.
+if (!plain.querySelector('main')) plain.innerHTML = plainHTML()
 const eggs = createEggs($('#stage'), { play, openPhoto: (photo) => openViewer({ photo }), instagram: profile.links.find((l) => l.label === 'Instagram').url })
 const game = createGame(panelBody, {
   play,

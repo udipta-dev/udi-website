@@ -25,13 +25,17 @@ const PERSON = `${SITE}/#person`
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const path = (p) => `/projects/${SLUGS[p.id]}/`
 
+// Two sentences in the third person, for answer engines to quote as they stand.
+const BIO = `${profile.name} is based in ${profile.place}, takes AI into enterprises and builds AI products. Udipta is an Expert Solution Consultant at Adobe, working on Experience Platform, agentic AI and Firefly, and a co-founder of the streaming platform NK BigStar.`
+
 const person = {
   '@type': 'Person',
   '@id': PERSON,
   name: profile.name,
   url: `${SITE}/`,
   image: `${SITE}/me.jpg`,
-  description: `${profile.line} ${profile.intro}`,
+  description: BIO,
+  subjectOf: talks.filter((t) => t.url?.includes('Udipta_Basumatari')).map((t) => ({ '@type': 'WebPage', name: `${t.event}: ${t.title}`, url: t.url })),
   jobTitle: 'Expert Solution Consultant',
   worksFor: { '@type': 'Organization', name: 'Adobe' },
   homeLocation: { '@type': 'Place', name: 'Singapore' },
@@ -74,7 +78,7 @@ const footer = `<footer class="site-foot"><p>${profile.name} · ${profile.place}
 // Plain questions and plain answers, for answer engines and for people in a hurry.
 const names = (list) => list.map((p) => p.title).join(', ')
 export const faq = [
-  ['Who is Udipta Basumatari?', `${profile.name} is based in ${profile.place}, takes AI into enterprises and builds AI products. Udipta is an Expert Solution Consultant at Adobe, working on Experience Platform, agentic AI and Firefly, and a co-founder of the streaming platform NK BigStar.`],
+  ['Who is Udipta Basumatari?', BIO],
   ['What does Udipta Basumatari do at work?', `${profile.name} is an Expert Solution Consultant at Adobe in Singapore, helping enterprises put AI to work: Experience Platform, agentic AI with CX Enterprise Coworker, and generative AI with Firefly, from discovery through to activation.`],
   ['What has Udipta Basumatari built?', `Key work: ${names(projects.filter((p) => p.key))}. Also: ${names(projects.filter((p) => !p.key && p.id !== 'chain'))}.`],
   ['What does Udipta Basumatari do with AI?', 'Builds products with AI inside them, directs teams of AI coding agents to ship them, and helps enterprises adopt AI products through Adobe.'],
@@ -180,16 +184,18 @@ export function staticPage(page, css) {
 export const home = (today) => {
   const meta = {
     url: '/',
-    title: `${profile.name} | Enterprise AI, and AI products of my own`,
+    title: `${profile.name} | Enterprise AI and AI products, Singapore`,
     description: `${profile.name} takes AI into enterprises and builds AI products. Singapore. NK BigStar, Is My Job Screwed?, 18 Days and Mind Decoded.`,
     data: graph(
       { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: profile.name, publisher: { '@id': PERSON } },
       { '@type': 'ProfilePage', '@id': `${SITE}/#page`, url: `${SITE}/`, dateModified: today, mainEntity: { '@id': PERSON } },
       person,
+      // what exists out in the world, tied to the same person
+      ...projects.filter((p) => p.link).map((p) => ({ '@type': 'CreativeWork', name: p.title, url: SITE + path(p), sameAs: p.link.url, creator: { '@id': PERSON } })),
     ),
   }
-  const links = `<nav class="site-nav"><a href="/about/">About</a> · <a href="/career/">Career</a> · <a href="/projects/">Projects</a> · <a href="/talks/">Talks</a> · <a href="/photos/">Photos</a> · ${projects.map((p) => `<a href="${path(p)}">${p.title}</a>`).join(' · ')}</nav>`
-  return { meta, body: `${plainHTML()}<main>${faqHTML}${links}</main>` }
+  const links =`<nav class="site-nav"><a href="/about/">About</a> · <a href="/career/">Career</a> · <a href="/projects/">Projects</a> · <a href="/talks/">Talks</a> · <a href="/photos/">Photos</a> · ${projects.map((p) => `<a href="${path(p)}">${p.title}</a>`).join(' · ')}</nav>`
+  return { meta, body: plainHTML().replace(/<\/main>\s*$/, () => `${faqHTML}<section>${links}</section></main>`) }
 }
 
 export const sitemap = (urls, today) =>
@@ -202,7 +208,9 @@ export const robots = () =>
 
 export const llms = () => `# ${profile.name}
 
-> ${profile.line} ${profile.intro}
+> ${BIO}
+
+${profile.line} ${profile.intro}
 
 ## Pages
 - [About](${SITE}/about/): background, career, talks, questions and answers
