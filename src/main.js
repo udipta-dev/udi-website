@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { buildRoom } from './room.js'
 import { createRig, clamp } from './camera.js'
 import { photos, lightboxHTML } from './gallery.js'
+import { createInvite } from './learn.js'
 import { createEggs } from './eggs.js'
 import { createGame, gameHTML } from './game.js'
 import { LAYOUTS, drawSchematic, schematicSVG, stepsHTML, legendHTML } from './schematic.js'
@@ -42,11 +43,11 @@ const spotFor = (id) => (id === 'rank' ? 'btc' : id)
 // what each thing in the room sounds like when it is opened
 const VOICE = {
   jobs: 'gauge', days: 'cards', bigstar: 'clap', btc: 'ticker', chain: 'lock', nexus: 'spark', mind: 'film', travel: 'globe', talks: 'mic', contact: 'paper',
-  index: 'screen', about: 'hello', career: 'clock', photos: 'shutter', stack: 'key',
+  index: 'screen', about: 'hello', career: 'clock', photos: 'shutter', stack: 'key', learn: 'hello',
 }
 
 /* ---------- navigation ---------- */
-const NAV = [['about', 'About'], ['career', 'Career'], ['index', 'Projects'], ['stack', 'Play'], ['guess', 'Where was I?'], ['photos', 'Photos'], ['travel', 'Travel'], ['talks', 'Talks'], ['contact', 'Say hello']]
+const NAV = [['about', 'About'], ['career', 'Career'], ['index', 'Projects'], ['stack', 'Play'], ['guess', 'Where was I?'], ['photos', 'Photos'], ['travel', 'Travel'], ['talks', 'Talks'], ['learn', 'Learn with me'], ['contact', 'Say hello']]
 $('#nav').innerHTML = NAV.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')
 $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
   .map(([id, t]) => `<a href="#${id}">${t}</a>`)
@@ -54,6 +55,10 @@ $('#rail').innerHTML = [...NAV, ...projects.map((p) => [p.id, p.title])]
 // The built page already holds this, plus questions and page links that search engines must keep seeing.
 if (!plain.querySelector('main')) plain.innerHTML = plainHTML()
 const eggs = createEggs($('#stage'), { play, openPhoto: (photo) => openViewer({ photo }), instagram: profile.links.find((l) => l.label === 'Instagram').url })
+// offered only to somebody standing in the room with nothing else going on
+const invite = createInvite($('#stage'), {
+  ready: () => state.entered && !state.open && !tour && !document.body.classList.contains('plain') && !document.querySelector('.egg-fan, .egg-print, #egg-pop'),
+})
 const game = createGame(panelBody, {
   play,
   // keep the globe still while someone aims
@@ -288,6 +293,7 @@ function route() {
   eggs.clear()
   const asked = decodeURIComponent(location.hash.slice(1))
   const guessing = asked === 'guess'
+  invite.visit(asked)
   state.guessing = guessing
   state.globeZoom = 1
   document.body.classList.toggle('guessing', guessing)
@@ -307,7 +313,7 @@ function route() {
     document.body.classList.remove('viewing')
     return
   }
-  const own = id === 'about' || id === 'career' || id === 'photos' || id === 'stack' // pages with their own tab on the middle screen
+  const own = id === 'about' || id === 'career' || id === 'photos' || id === 'stack' || id === 'learn' // pages with their own tab on the middle screen
   const screenPage = id === 'index' || own || id.startsWith('screen-')
   state.browsing = screenPage
   if (screenPage) {

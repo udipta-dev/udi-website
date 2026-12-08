@@ -1,4 +1,5 @@
 // HTML side of the site: panel content and the plain version, both fed by content.js.
+import { learnTeaser, learnSection } from './learn.js'
 import { profile, projects, career, education, talks, travel, extras } from './content.js'
 import { schematicSVG, stepsHTML, legendHTML, aiSummary } from './schematic.js'
 import { aboutHTML } from './about.js'
@@ -41,7 +42,7 @@ const countryList = () =>
       .join('')}</ul>`)
     .join('')
 
-const hello = () => `<p>Building something with AI, or trying to get it into the market? Say hello.</p><p class="links">${mailButton()}</p><p class="links">${profile.links.map(link).join(' ')}</p>`
+const hello = () => `<p>Building something with AI, or trying to get it into the market? Say hello.</p><p class="links">${mailButton()}</p><p class="links">${profile.links.map(link).join(' ')}</p>${learnTeaser()}`
 // opens the visitor's own mail app with the address filled in; the address is the label so it can be copied too
 export const mailButton = () => `<a class="cta mail" href="mailto:${profile.email}">✉ ${profile.email}</a>`
 
@@ -75,6 +76,7 @@ export function plainHTML() {
   <header class="plain-head"><a href="#plain" class="brand">${profile.name}</a><a class="cta ghost" href="#">Back to the room</a></header>
   <main>
     <section class="hero">${aboutHTML()}</section>
+    <section>${learnSection()}</section>
     <section>${careerHTML()}</section>
     <section><h2>Projects</h2>${projects
       .map((p) => `<article>${p.icon ? `<img class="mark" src="${p.icon}" alt="">` : ''}<p class="kicker">${p.tag}</p><h3>${p.title}</h3><p>${p.blurb}</p>${proof(p)}${stack(p)}${p.shot ? `<img class="shot" src="${p.shot}" alt="${p.title}" loading="lazy">` : ''}${legendHTML()}<div class="scroll">${schematicSVG(p)}</div>${stepsHTML(p)}<p class="built">${p.built}</p>${actions(p, true)}</article>`)

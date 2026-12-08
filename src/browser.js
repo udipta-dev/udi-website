@@ -6,6 +6,7 @@ import { project, facts, proof, stack, actions, extraCards } from './ui.js'
 import { aboutHTML, countUp } from './about.js'
 import { careerHTML } from './work.js'
 import { galleryHTML } from './gallery.js'
+import { learnHTML, openCalendar } from './learn.js'
 
 const embedURL = (p) => (p.embed === true ? p.link.url : p.embed || null)
 const address = (p) => (!p ? 'udipta://projects' : p.link ? p.link.url.replace('https://', '') : p.id === 'chain' ? 'udipta://off-the-record' : `udipta://${p.id}`)
@@ -50,7 +51,7 @@ export function createBrowser(root, { play }) {
         <div class="b-address"></div>
         <a class="b-close" href="#" aria-label="Back to the room">×</a>
       </div>
-      <nav class="b-tabs" aria-label="Pages">${[['about', 'About me'], ['career', 'Career'], ['photos', 'Photos'], ['stack', 'Play'], ['index', 'All projects'], ...projects.map((p) => [`screen-${p.id}`, p.title])].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
+      <nav class="b-tabs" aria-label="Pages">${[['about', 'About me'], ['career', 'Career'], ['photos', 'Photos'], ['stack', 'Play'], ['learn', 'Learn with me'], ['index', 'All projects'], ...projects.map((p) => [`screen-${p.id}`, p.title])].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>
       <div class="b-body"></div>
     </div>`
   const win = root.querySelector('.b-window')
@@ -80,6 +81,8 @@ export function createBrowser(root, { play }) {
   }
 
   body.addEventListener('click', (e) => {
+    const book = e.target.closest('[data-book]')
+    if (book) return openCalendar(book)
     const button = e.target.closest('[data-view]')
     if (!button || !current) return
     body.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-selected', b === button))
@@ -87,10 +90,10 @@ export function createBrowser(root, { play }) {
   })
 
   return {
-    // id: a project id, 'about', 'career', 'photos', 'stack' for the game, or nothing for the list of all projects
+    // id: a project id, 'about', 'career', 'photos', 'learn', 'stack' for the game, or nothing for the list of all projects
     show(id) {
       quit()
-      const own = { about: aboutHTML, career: careerHTML, photos: galleryHTML, stack: () => '' }[id]
+      const own = { about: aboutHTML, career: careerHTML, photos: galleryHTML, learn: learnHTML, stack: () => '' }[id]
       current = id && !own ? project(id) : null
       if (id === 'stack') play3d()
       else body.innerHTML = own ? own() : current ? page(current, tabsFor(current)[0][0]) : home()

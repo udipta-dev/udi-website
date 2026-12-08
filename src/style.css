@@ -68,6 +68,7 @@ body.viewing #sound, body.viewing #fill, body:not(.entered) #fill { display: non
 #nav a { padding: 5px 11px; border-radius: 999px; font-size: 14px; text-decoration: none; }
 #nav a:hover { background: var(--glass); }
 #nav a[aria-current='true'], #rail a[aria-current='true'] { background: var(--ink); color: var(--bg); }
+#nav a[href='#learn'], #rail a[href='#learn'] { box-shadow: inset 0 0 0 1px rgba(243, 239, 230, 0.55); }
 
 #rail { display: none; position: absolute; left: 0; right: 0; bottom: 0; gap: 8px; overflow-x: auto; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(5, 8, 18, 0.9)); touch-action: pan-x; scrollbar-width: none; }
 #rail a { flex: none; padding: 9px 15px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); font-size: 14px; text-decoration: none; }
@@ -88,7 +89,8 @@ body.viewing:not(.sheet) #top { right: var(--panel); }
 /* beside an open panel the menu gets less room: closer set, never two lines */
 body.viewing:not(.sheet) #nav { gap: 1px; }
 body.viewing:not(.sheet) #nav a { padding: 5px 7px; font-size: 13px; white-space: nowrap; }
-@media (max-width: 1279px) { body.viewing:not(.sheet) #brand { display: none; } body.viewing:not(.sheet) #nav { margin-right: auto; } }
+@media (max-width: 1399px) { body.viewing:not(.sheet) #brand { display: none; } body.viewing:not(.sheet) #nav { margin-right: auto; } }
+@media (max-width: 1179px) { body.viewing:not(.sheet) #nav a { padding: 5px 4px; } }
 /* and the sound switch stays within reach wherever the panel sits beside the room */
 body.viewing:not(.sheet, .full) #sound { display: grid; }
 
@@ -234,6 +236,25 @@ body.plain #stage { display: none; }
   .schematic.wide { display: none; }
   .schematic.tall { display: block; }
 }
+
+/* the invitation: a small glass card with the same blinking dot as the things in the room */
+#invite { position: absolute; z-index: 6; right: 16px; bottom: 72px; width: min(340px, calc(100% - 24px)); padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 28px rgba(150, 200, 255, 0.22); animation: invite-in 0.6s cubic-bezier(0.2, 0.85, 0.2, 1) both; }
+#invite strong { display: block; padding-right: 26px; font-size: 16px; line-height: 1.35; }
+#invite strong i { position: relative; display: inline-block; width: 9px; height: 9px; margin: 0 12px 0 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgba(150, 210, 255, 0.8); }
+#invite strong i::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--warm); animation: ping 2.4s ease-out infinite; }
+#invite p { margin: 6px 0 0; font-size: 13.5px; }
+#invite .i-row { display: flex; gap: 8px; margin-top: 12px; }
+#invite .i-row .cta { padding: 7px 14px; font-size: 14px; cursor: pointer; }
+#invite .i-x { position: absolute; top: 6px; right: 8px; width: 32px; height: 32px; border: 0; background: none; color: var(--ink); font-size: 20px; cursor: pointer; }
+body.viewing #invite, body.full #invite { display: none; }
+body.inviting #swipe { display: none; }
+@media (max-width: 980px) { #invite { left: 50%; right: auto; bottom: 136px; translate: -50% 0; } }
+@keyframes invite-in { from { opacity: 0; transform: translateY(14px); } }
+/* the same offer under "Say hello" */
+.learn-teaser { display: grid; gap: 4px; margin-top: 22px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; }
+.learn-teaser:hover { border-color: var(--warm); }
+.learn-teaser span { font-size: 14px; }
+.learn-teaser em { margin-top: 6px; font: normal 12px var(--mono); color: var(--warm); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

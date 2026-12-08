@@ -371,6 +371,19 @@ export const travel = {
   ].map((v) => ({ ...v, key: v.map ?? v.name })),
 }
 
+// The invitation to book time. `booking` is the calendar link (Calendly or similar); while it is empty
+// the button writes an email instead.
+export const learn = {
+  ask: 'Want to build something like this?',
+  offer: 'Free, 30 minutes with me on building with AI.',
+  topics: [
+    ['Your idea', 'From a first prompt to a link you can send people.'],
+    ['Working with an AI agent', 'How to brief it, check it and ship what it makes.'],
+    ['This room', 'How it was made with Blender, three.js and Claude Code.'],
+  ],
+  booking: '',
+}
+
 // Top navigation and hotspot labels.
 export const spots = [
   { id: 'index', label: 'Projects', object: 'Main screen' },
