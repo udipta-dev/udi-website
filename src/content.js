@@ -375,13 +375,13 @@ export const travel = {
 // the button writes an email instead.
 export const learn = {
   ask: 'Want to build something like this?',
-  offer: 'Free, 30 minutes with me on building with AI.',
+  offer: '$50 for 30 minutes with me on building with AI. No refunds.',
   topics: [
     ['Your idea', 'From a first prompt to a link you can send people.'],
     ['Working with an AI agent', 'How to brief it, check it and ship what it makes.'],
     ['This room', 'How it was made with Blender, three.js and Claude Code.'],
   ],
-  booking: '',
+  booking: 'https://cal.com/udipta-basumatari/30min',
 }
 
 // Top navigation and hotspot labels.
